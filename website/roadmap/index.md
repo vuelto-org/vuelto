@@ -2,6 +2,7 @@
 # 📅 Upcoming release
 
 # V1.3
+
 - [x] Libraries
     - [x] `VUELTO_GFLW_PATH` and `VUELTO_OPENGL_PATH` define the path to the libraries, overwrite the default
 

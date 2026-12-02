@@ -46,7 +46,7 @@ Vuelto is an open-source, fast, and lightweight game engine, based on Golang and
 - 🌍 Cross Platform
 - 🛠️ Open-Source
 - 📚 Easy to learn
-- 🚀 Fully built using CGo (and some other libraries)
+- 🚀 Pure Go (no CGo required)
 
 ## 📦 Installation
 
@@ -54,7 +54,6 @@ Vuelto is an open-source, fast, and lightweight game engine, based on Golang and
 
 You need to have the following installed on your system:
 
-- 🖥️ A C compiler (due to CGo)
 - 🔧 A Go compiler (Go 1.23 and above)
 - 🪟 Xorg/Wayland development packages (For Linux only)
 - 🖱️ Supported platform

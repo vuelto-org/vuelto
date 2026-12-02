@@ -23,7 +23,7 @@ Vuelto is an open-source, fast, simple and lightweight game engine, based on Gol
 - 🌍 Cross Platform
 - 🛠️ Open-Source
 - 📚 Easy to learn
-- 🚀 Fully built using CGo (and some other libraries)
+- 🚀 Pure Go (no CGo required)
 
 ## 📦 Installation
 
@@ -31,7 +31,6 @@ Vuelto is an open-source, fast, simple and lightweight game engine, based on Gol
 
 You need to have the following installed on your system:
 
-- 🖥️ A C compiler (due to CGo)
 - 🔧 A Go compiler (Go 1.23 and above)
 - 🪟 On Linux, Xorg/Wayland development packages
 

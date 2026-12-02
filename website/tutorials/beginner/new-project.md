@@ -11,7 +11,6 @@ Hello and welcome to the first tutorial in the beginner series! In this tutorial
 
 Before we start, make sure you have the following installed:
 
-- 🖥️ A C compiler
 - 🔧 A Go compiler (Go 1.23 and above)
 - 🪟 Xorg/Wayland development packages (For Linux only)
 
