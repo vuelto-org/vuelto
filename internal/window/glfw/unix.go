@@ -1,8 +1,7 @@
-//go:build windows || linux || darwin
-// +build windows linux darwin
+//go:build linux || darwin || freebsd || netbsd
 
 /*
- * Copyright (C) 2025 vuelto-org
+ * Copyright (C) 2026 vuelto-org
  *
  * This file is part of the Vuelto project, licensed under the VL-Cv1.1 License.
  * Primary License: GNU GPLv3 or later (see <https://www.gnu.org/licenses/>).
@@ -13,13 +12,10 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-package gl
+package glfw
 
-func Uint16ToInt32(u16 []uint16) []int32 {
-	i32 := make([]int32, len(u16))
+import "github.com/ebitengine/purego"
 
-	for i, v := range u16 {
-		i32[i] = int32(v)
-	}
-	return i32
+func openLibrary(name string) (uintptr, error) {
+	return purego.Dlopen(name, purego.RTLD_NOW|purego.RTLD_GLOBAL)
 }

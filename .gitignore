@@ -6,6 +6,7 @@ build/
 **.dll
 **.so
 **.exe
+main
 
 .idea
 .cmake

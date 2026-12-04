@@ -8,7 +8,6 @@
 [![License](https://img.shields.io/badge/license-VL--Cv1.1-blue?style=for-the-badge)](https://github.com/vuelto-org/license)
 [![CI Check](https://img.shields.io/github/actions/workflow/status/vuelto-org/vuelto/builds.yml?style=for-the-badge)](https://github.com/vuelto-org/vuelto/actions/workflows/ci_check.yml)
 [![Lines of code](https://www.aschey.tech/tokei/github/vuelto-org/vuelto?style=for-the-badge)](https://github.com/vuelto-org/vuelto)
-[![Report card](https://goreportcard.com/badge/vuelto.pp.ua?style=for-the-badge)](https://goreportcard.com/report/vuelto.pp.ua)
 [![Powered By](https://img.shields.io/badge/powered_by-GL_3.3-blue?style=for-the-badge)](https://www.opengl.org/Documentation/Specs.html)
 [![Made in Ukraine](https://img.shields.io/badge/made_in-ukraine-ffd700.svg?labelColor=0057b7&style=for-the-badge)](https://beua.today)
 
@@ -17,14 +16,14 @@
 Vuelto is an open-source, fast, simple and lightweight game engine, based on Golang and OpenGL. Designed with simplicity and speed in mind, while still staying relatively lightweight. It can be deployed on almost all major platforms, including Linux, MacOS, Windows and Web.
 
 > [!NOTE]
-> While Vuelto has a stable version, it's pretty much experimental software. Want something rock solid? Try [Ebitengine](https://github.com/hajimehoshi/ebiten)!
+> While Vuelto has a stable version, it's pretty much experimental and educational software. Want something rock solid? Try [Ebitengine](https://github.com/hajimehoshi/ebiten)!
 
 ## ✨ Features
 
 - 🌍 Cross Platform
 - 🛠️ Open-Source
 - 📚 Easy to learn
-- 🚀 Fully built using CGo (and some other libraries)
+- 🚀 Pure Go (no CGo required)
 
 ## 📦 Installation
 
@@ -32,7 +31,6 @@ Vuelto is an open-source, fast, simple and lightweight game engine, based on Gol
 
 You need to have the following installed on your system:
 
-- 🖥️ A C compiler (due to CGo)
 - 🔧 A Go compiler (Go 1.23 and above)
 - 🪟 On Linux, Xorg/Wayland development packages
 
@@ -88,45 +86,37 @@ You can check out Vuelto's documentation at [Vuelto's website](https://vuelto.pp
 
 ### 🛣️ Roadmap
 
-Our roadmap is available on our [website](https://vuelto.pp.ua/roadmap/), under the Roadmap section.
+Our roadmap is available on our [website](https://vuelto.pp.ua/roadmap/).
 
 ### 🤝 Contributing
 
-We're really thankful for your contributions! Please see our [Contributing Guide](contributing.md) for details.
-
-1. 🍴 Fork the repository
-2. 🌟 Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. 📝 Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. 🚀 Push to the branch (`git push origin feature/amazing-feature`)
-5. 🔄 Open a Pull Request
-
+Are you looking to contribute? Please see our [Contributing Guide](https://vuelto.pp.ua/about/contributing/) for details.
 ## 🛡️ Support & Security
 
 ### 🐛 Issues
 
-See the [Issues](https://github.com/vuelto-org/vuelto/issues) page for current bugs and feature requests. In case you find any bug or have a suggestion, please open up an issue or search for any other form of contact to submit a bug report.
+See [Issues](https://github.com/vuelto-org/vuelto/issues) page for current bugs and feature requests. In case you find any bug or have a suggestion, please open up an issue!
 
 #### 🔒 Security Issues
 
-If you find a security vulnerability, please follow the instructions in [security.md](security.md) to safely report it.
+If you find a security vulnerability, please follow the instructions in the [Security Policy](https://vuelto.pp.ua/about/security/) to safely report it.
 
 ### 🔐 License
 
-Vuelto is licensed under the [VL-Cv1.1 License](license.md). Any PRs that will change the license won't be accepted.
+Vuelto is licensed under the [VL-Cv1.1 License](https://vuelto.pp.ua/about/license/). Any PRs that will change the license won't be accepted.
+
+> [!NOTE]
+> Vuelto was archived between Jul 26 2025 and Nov 12 2026. For this reason, everything pre November 12 2026 is now open MIT code, following VL-Cv1.1. Everything past November 12 2026 is back to the standard license guidelines.
 
 ### 📖 Guidelines
 
 We’re excited to have you here! To ensure a welcoming and productive environment, we kindly ask you to follow our **Guidelines**. Please take a moment to review the following:
 
-- **[Contributing](contributing.md)**: Learn how to make meaningful contributions to our project.
-- **[Code of Conduct](code_of_conduct.md)**: Understand the principles that foster a respectful and inclusive community.
+- **[Contributing](https://vuelto.pp.ua/about/contributing/)**: Learn how to make meaningful contributions to our project.
+- **[Code of Conduct](https://vuelto.pp.ua/about/coc/)**: Understand the principles that foster a respectful and inclusive community.
 
-### 🌐 Community and Contact
-
-You can contact us via our Discord community or at our email:
-
-- 🗨️ [Discord server](https://vuelto.pp.ua/discord)
-- ✉️ [Email](mailto:dima@vuelto.pp.ua)
+### 🌐 Community
+We have a [discord server](https://vuelto.pp.ua/discord)!
 
 ### 🙌 Thanks To
 
@@ -135,9 +125,9 @@ A special thanks to:
 - **Dimkauzh** for the initial idea and development.
 - **ZakaMakesStuff** for the great improvements on top of vuelto.
 
-Also a big shout-out to our homies and partners at [**Sokora**](https://sokora.org), [**Lumen**](https://atomlabs.ie) and [**Epic-Bot**](https://bamb.cl/epic-bot/)
+Also a big shout-out to our homies at [**Sokora**](https://sokora.org)!
 
-Without the help of these people, Vuelto wouldn't be where it is today. Your support has helped make Vuelto even better! 🤝 🙌
+Without the help of these people, Vuelto wouldn't be where it is today. Your support has helped make Vuelto even better! 🤝 
 
 ---
 

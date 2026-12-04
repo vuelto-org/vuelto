@@ -1,8 +1,7 @@
-//go:build windows || linux || darwin
-// +build windows linux darwin
+//go:build windows || linux || darwin || freebsd || netbsd
 
 /*
- * Copyright (C) 2025 vuelto-org
+ * Copyright (C) 2026 vuelto-org
  *
  * This file is part of the Vuelto project, licensed under the VL-Cv1.1 License.
  * Primary License: GNU GPLv3 or later (see <https://www.gnu.org/licenses/>).
@@ -364,7 +363,7 @@ func Viewport(x, y, width, height int) {
 }
 
 func Init() error {
-	if err := gl.Init(); err != nil {
+	if err := gl.Register(); err != nil {
 		return fmt.Errorf("Failed to initialize OpenGL: %s", err)
 	}
 	return nil
