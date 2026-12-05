@@ -2,8 +2,10 @@
 
 pkgs.mkShell {
   buildInputs = with pkgs; [
-    # Glfw stuff
+    # Glfw
     glfw
+
+    # X11
     libxi
     libX11
     libXext
@@ -20,6 +22,7 @@ pkgs.mkShell {
 
     # Graphics apis
     mesa
+    libX11
     libglvnd
     alsa-lib
 
@@ -47,6 +50,6 @@ pkgs.mkShell {
   '')
   ];
   shellHook = ''
-    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
+    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:${pkgs.libX11}/lib:${pkgs.libglvnd}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
   '';
 }
