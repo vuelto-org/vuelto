@@ -12,7 +12,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-package event
+package x11
 
 var KeyMap = map[string]Key{
 	"A":       {Key: 0x61},

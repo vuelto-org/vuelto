@@ -15,63 +15,23 @@
 package event
 
 import (
+	backend "vuelto.pp.ua/internal/event/glfw"
 	windowing "vuelto.pp.ua/internal/window"
-	"vuelto.pp.ua/internal/window/glfw"
 )
 
-type Event struct {
-	Window *windowing.Window
-}
-
-type State struct {
-	State glfw.Action
-}
-
-type Key struct {
-	Key glfw.Key
-}
-
-type Setting struct {
-	Mode  glfw.InputMode
-	True  int
-	False int
-}
+type Event = backend.Event
+type State = backend.State
+type Key = backend.Key
+type Setting = backend.Setting
 
 var (
-	STICKY_KEYS = Setting{
-		Mode:  glfw.StickyKeysMode,
-		True:  glfw.True,
-		False: glfw.False,
-	}
-	DISABLE_CURSOR = Setting{
-		Mode:  glfw.CursorMode,
-		True:  glfw.CursorDisabled,
-		False: glfw.CursorNormal,
-	}
-
-	PRESSED  = State{glfw.Press}
-	RELEASED = State{glfw.Release}
+	KeyMap         = backend.KeyMap
+	STICKY_KEYS    = backend.STICKY_KEYS
+	DISABLE_CURSOR = backend.DISABLE_CURSOR
+	PRESSED        = backend.PRESSED
+	RELEASED       = backend.RELEASED
 )
 
 func Init(window *windowing.Window) *Event {
-	return &Event{
-		Window: window,
-	}
-}
-
-func (e *Event) SetSetting(setting Setting, value bool) {
-	if value {
-		e.Window.GlfwWindow.SetInputMode(setting.Mode, setting.True)
-	} else {
-		e.Window.GlfwWindow.SetInputMode(setting.Mode, setting.False)
-	}
-}
-
-func (e *Event) Key(key Key) State {
-	return State{e.Window.GlfwWindow.GetKey(key.Key)}
-}
-
-func (e *Event) MousePos() (float32, float32) {
-	x, y := e.Window.GlfwWindow.GetCursorPos()
-	return float32(x), float32(y)
+	return backend.Init(window)
 }

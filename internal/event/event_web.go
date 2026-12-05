@@ -15,94 +15,23 @@
 package event
 
 import (
-	"syscall/js"
-
+	backend "vuelto.pp.ua/internal/event/web"
 	windowing "vuelto.pp.ua/internal/window"
-	"vuelto.pp.ua/internal/window/web"
 )
 
-type Event struct {
-	Window         *windowing.Window
-	IgnoreWarnings bool
-}
-
-type State struct {
-	State string
-}
-
-type Key struct {
-	Key string
-}
-
-type Setting struct {
-	Mode  int
-	True  int
-	False int
-}
+type Event = backend.Event
+type State = backend.State
+type Key = backend.Key
+type Setting = backend.Setting
 
 var (
-	STICKY_KEYS = Setting{
-		Mode:  0,
-		True:  0,
-		False: 0,
-	}
-	DISABLE_CURSOR = Setting{
-		Mode:  0,
-		True:  0,
-		False: 0,
-	}
-
-	PRESSED  = State{"keydown"}
-	RELEASED = State{"keyup"}
-
-	keyPressed = make(map[string]bool)
-	mouseCords = [2]float32{0, 0}
+	KeyMap         = backend.KeyMap
+	STICKY_KEYS    = backend.STICKY_KEYS
+	DISABLE_CURSOR = backend.DISABLE_CURSOR
+	PRESSED        = backend.PRESSED
+	RELEASED       = backend.RELEASED
 )
 
 func Init(window *windowing.Window) *Event {
-	web.Document.AddEventListener("keydown", func(this js.Value, p []js.Value) any {
-		event := p[0]
-		key := event.Get("key").String()
-
-		keyPressed[key] = true
-
-		return nil
-	})
-
-	web.Document.AddEventListener("keyup", func(this js.Value, p []js.Value) any {
-		event := p[0]
-		key := event.Get("key").String()
-
-		keyPressed[key] = false
-
-		return nil
-	})
-
-	web.Document.AddEventListener("mousemove", func(this js.Value, p []js.Value) any {
-		event := p[0]
-
-		mouseCords[0] = float32(event.Get("clientX").Float())
-		mouseCords[1] = float32(event.Get("clientY").Float())
-
-		return nil
-	})
-
-	return &Event{
-		Window: window,
-	}
-}
-
-func (e *Event) SetSetting(setting Setting, value bool) {
-	web.Console.Warn("WARNING: SetSetting IS NOT WORKING IN WEB BUILDS!")
-}
-
-func (e *Event) Key(key Key) State {
-	if keyPressed[key.Key] {
-		return PRESSED
-	}
-	return RELEASED
-}
-
-func (e *Event) MousePos() (float32, float32) {
-	return mouseCords[0], mouseCords[1]
+	return backend.Init(window)
 }
