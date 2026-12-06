@@ -33,8 +33,7 @@ pkgs.mkShell {
     pkgs.wasmserve
 
     # Used for Vuelto's website
-    python3Packages.mkdocs-material
-    python3Packages.mkdocs-redirects
+    zensical
     python3Packages.mike
 
     (pkgs.writeShellScriptBin "wasmtest" ''
