@@ -14,14 +14,13 @@ pkgs.mkShell {
     libXxf86vm
     libXinerama
 
+    # Wayland
     wayland
     libxkbcommon
 
     # Build tools
     go
-    gcc
     gnumake
-    pkg-config
 
     # Graphics apis
     mesa
