@@ -14,6 +14,9 @@ pkgs.mkShell {
     libXxf86vm
     libXinerama
 
+    wayland
+    libxkbcommon
+
     # Build tools
     go
     gcc
@@ -50,6 +53,6 @@ pkgs.mkShell {
   '')
   ];
   shellHook = ''
-    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:${pkgs.libX11}/lib:${pkgs.libglvnd}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
+    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:${pkgs.libX11}/lib:${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib:${pkgs.libglvnd}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
   '';
 }

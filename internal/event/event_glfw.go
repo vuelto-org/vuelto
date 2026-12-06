@@ -1,4 +1,4 @@
-//go:build (windows || linux || darwin || freebsd || netbsd) && !x11
+//go:build (windows || linux || darwin || freebsd || netbsd) && !x11 && !wayland
 
 /*
  * Copyright (C) 2026 vuelto-org

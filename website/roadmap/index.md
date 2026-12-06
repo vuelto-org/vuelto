@@ -4,7 +4,7 @@
 - [ ] 1st Ring of the Window System
     - [ ] Linux C Wrapper
         - [x] X11
-        - [ ] Wayland
+        - [x] Wayland
 
 - [ ] GUI
     - [ ] Buttons
