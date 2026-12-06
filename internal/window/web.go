@@ -166,12 +166,12 @@ func (w *Window) Destroy() {}
 
 func (w *Window) HandleEvents() {
 	now := time.Now()
-	w.deltaTime = float32(now.Sub(w.lastTime).Seconds())
+	elapsed := now.Sub(w.lastTime)
+	w.deltaTime = float32(elapsed.Seconds())
 	w.lastTime = now
 
-	duration := time.Since(w.lastTime)
-	if duration < w.frameDuration {
-		time.Sleep(w.frameDuration - duration)
+	if elapsed < w.frameDuration {
+		time.Sleep(w.frameDuration - elapsed)
 	}
 }
 

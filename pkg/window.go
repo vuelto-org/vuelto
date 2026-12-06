@@ -77,12 +77,13 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 	gl.EnableBlend()
 
 	return &Window{
-		Window: window,
-		Title:  title,
-		Width:  width,
-		Height: height,
-		Event:  events,
-		FPS:    60,
+		Window:    window,
+		Title:     title,
+		Width:     width,
+		Height:    height,
+		Event:     events,
+		FPS:       60,
+		startTime: time.Now(),
 	}, nil
 }
 
@@ -130,18 +131,19 @@ func (w *Window) Refresh() {
 	w.Window.UpdateBuffers()
 	gl.Clear()
 
-	endTime := time.Since(w.startTime)
-	w.delta = endTime.Seconds()
+	elapsed := time.Since(w.startTime)
 
-	expectedTime := time.Second.Nanoseconds() / int64(w.FPS)
-	sleepTime := expectedTime - endTime.Nanoseconds()
+	if w.FPS > 0 {
+		expectedTime := time.Second / time.Duration(w.FPS)
+		sleepTime := expectedTime - elapsed
 
-	if sleepTime > 0 {
-		time.Sleep(time.Duration(sleepTime))
-	} else if w.NotFirstLoop {
-		if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); enabled == false {
-			log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
-			log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+		if sleepTime > 0 {
+			time.Sleep(sleepTime)
+		} else if w.NotFirstLoop {
+			if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); !enabled {
+				log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
+				log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+			}
 		}
 	}
 
@@ -150,6 +152,7 @@ func (w *Window) Refresh() {
 	}
 
 	now := time.Now()
+	w.delta = now.Sub(w.startTime).Seconds()
 	w.startTime = now
 	w.UnsetCurrent()
 }
@@ -174,7 +177,9 @@ func (w *Window) GetDeltaTime() float32 {
 }
 
 func (w *Window) SetFPS(fps int) {
-	w.FPS = fps
+	if fps > 0 {
+		w.FPS = fps
+	}
 }
 
 func (w *Window) GetFPS() int {
