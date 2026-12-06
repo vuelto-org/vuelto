@@ -52,19 +52,19 @@ const (
 	EGLFalse = 0
 	EGLTrue  = 1
 
-	EGLNone             = 0x3038
-	EGLRedSize          = 0x3024
-	EGLGreenSize        = 0x3023
-	EGLBlueSize         = 0x3022
-	EGLAlphaSize        = 0x3021
-	EGLDepthSize        = 0x3025
-	EGLSurfaceType      = 0x3033
-	EGLWindowBit        = 0x0004
-	EGLRenderableType   = 0x3040
-	EGLOpenglBit        = 0x0008
-	EGLOpenglAPI        = 0x30A2
-	EGLContextMajorVers = 0x3098
-	EGLContextMinorVers = 0x30FB
+	EGLNone                     = 0x3038
+	EGLRedSize                  = 0x3024
+	EGLGreenSize                = 0x3023
+	EGLBlueSize                 = 0x3022
+	EGLAlphaSize                = 0x3021
+	EGLDepthSize                = 0x3025
+	EGLSurfaceType              = 0x3033
+	EGLWindowBit                = 0x0004
+	EGLRenderableType           = 0x3040
+	EGLOpenglBit                = 0x0008
+	EGLOpenglAPI                = 0x30A2
+	EGLContextMajorVers         = 0x3098
+	EGLContextMinorVers         = 0x30FB
 	EGLContextOpenglProfileMask = 0x30FD
 	EGLContextOpenglCompatBit   = 0x00000002
 )
