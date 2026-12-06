@@ -1,17 +1,33 @@
 VERSION = none
 MESSAGE = Release version $(VERSION)
+HOST_GOOS := $(shell go env GOOS)
 
-.PHONY: all ci build wasm tests examples release upload
+ifneq ($(filter $(HOST_GOOS),linux freebsd),)
+BACKEND_BUILDS = build-x11 build-wayland
+endif
+
+.PHONY: all ci build build-x11 build-wayland wasm tests examples release upload
 
 all: ci
 
-ci: build wasm
+ci: build wasm $(BACKEND_BUILDS)
 
 build:
 	CGO_ENABLED=0 go build ./...
 
 wasm:
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build ./...
+
+ifeq ($(filter $(HOST_GOOS),linux freebsd),)
+build-x11 build-wayland:
+	@echo "Skipping $@; tagged backends are only built on Linux and FreeBSD (host: $(HOST_GOOS))"
+else
+build-x11:
+	CGO_ENABLED=0 go build -tags=x11 ./...
+
+build-wayland:
+	CGO_ENABLED=0 go build -tags=wayland ./...
+endif
 
 tests:
 	mkdir -p bin/tests
