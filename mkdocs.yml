@@ -58,6 +58,7 @@ nav:
 
 theme:
   name: material
+  variant: modern
   custom_dir: website/overrides
 
   logo: /logo/pfp-nobg.png
