@@ -10,7 +10,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-package vuelto
+package ui
 
 import (
 	"embed"
@@ -32,7 +32,7 @@ type Font struct {
 	indices []uint16
 	program *gl.Program
 
-	Renderer *UIRenderer
+	Renderer *UIContext
 }
 
 type FontEmbed struct {
@@ -45,7 +45,7 @@ type FontHTTP struct {
 }
 
 // Loads a new image and returns a Image struct. Can be later drawn using the Draw() method
-func (r *UIRenderer) LoadFont(fontFile any, text string, x, y float32, size int) (*Font, error) {
+func (r *UIContext) LoadFont(fontFile any, text string, x, y float32, size int) (*Font, error) {
 	r.Window.SetCurrent()
 
 	vertexShader, err := gl.NewShader(gl.VertexShader{
