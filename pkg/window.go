@@ -128,8 +128,6 @@ func (w *Window) Refresh() {
 	w.SetCurrent()
 
 	w.Window.HandleEvents()
-	w.Window.UpdateBuffers()
-	gl.Clear()
 
 	elapsed := time.Since(w.startTime)
 
@@ -146,6 +144,9 @@ func (w *Window) Refresh() {
 			}
 		}
 	}
+
+	w.Window.UpdateBuffers()
+	gl.Clear()
 
 	if !w.NotFirstLoop {
 		w.NotFirstLoop = true

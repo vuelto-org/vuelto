@@ -2,25 +2,25 @@
 package main
 
 import (
-	"embed"
 	"log"
 
 	vuelto "vuelto.pp.ua/pkg"
 	gui "vuelto.pp.ua/ui"
 )
 
-//go:embed font.ttf
-var embeddedFiles embed.FS
-
 func main() {
-	w, err := vuelto.NewWindow("hi", 800, 600, true, false)
+	w, err := vuelto.NewWindow("hi", 800, 600, false, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
 	r := w.NewRenderer2D()
 
 	uir := gui.NewUIContext(w, r)
-	font, err := uir.LoadFont(gui.FontEmbed{Filesystem: embeddedFiles, Font: "font.ttf"}, "Hello, world!", -0.1, -0.1, 30)
+	font, err := uir.LoadFont(gui.FontHTTP{
+		Url: "https://raw.githubusercontent.com/blobject/agave/master/dist/Agave-Regular.ttf",
+	},
+		"Hello, world!", -0.1, -0.1, 30)
+
 	if err != nil {
 		log.Fatalln(err)
 	}

@@ -7,7 +7,7 @@ ifneq ($(filter $(HOST_GOOS),linux freebsd),)
 BACKEND_BUILDS = build-x11 build-wayland
 endif
 
-.PHONY: all ci build build-x11 build-wayland wasm tests examples release upload
+.PHONY: all ci build build-x11 build-wayland wasm demo-wasm tests examples release upload
 
 all: ci
 
@@ -18,6 +18,17 @@ build:
 
 wasm:
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) ./...
+
+demo-wasm:
+	@set -eu; \
+	tmp_dir=$$(mktemp -d website/demo/.wasm.XXXXXX); \
+	trap 'rm -rf "$$tmp_dir"' EXIT; \
+	for demo in 1 2 3 4; do mkdir -p "$$tmp_dir/$$demo"; done; \
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/1/main.wasm" ./examples/shapes; \
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/2/main.wasm" ./examples/images; \
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/3/main.wasm" ./examples/web; \
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/4/main.wasm" ./examples/fonts; \
+	for demo in 1 2 3 4; do mv "$$tmp_dir/$$demo/main.wasm" "website/demo/$$demo/main.wasm"; done
 
 ifeq ($(filter $(HOST_GOOS),linux freebsd),)
 build-x11 build-wayland:

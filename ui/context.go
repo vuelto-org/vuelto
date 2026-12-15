@@ -14,13 +14,15 @@ package ui
 
 import vuelto "vuelto.pp.ua/pkg"
 
-type UIContext struct {
+type Context struct {
 	Window   *vuelto.Window
 	Renderer *vuelto.Renderer2D
+
+	Elements []Element
 }
 
-func NewUIContext(w *vuelto.Window, r *vuelto.Renderer2D) *UIContext {
-	return &UIContext{
+func NewUIContext(w *vuelto.Window, r *vuelto.Renderer2D) *Context {
+	return &Context{
 		Window:   w,
 		Renderer: r,
 	}

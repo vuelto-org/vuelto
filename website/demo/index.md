@@ -13,3 +13,4 @@ Hey and welcome to the demo section! Here you can find a list of demos that demo
 - [Shapes example](1/index.html)
 - [Images example](2/index.html)
 - [Rendering example](3/index.html)
+- [Fonts example](4/index.html)
