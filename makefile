@@ -7,7 +7,7 @@ ifneq ($(filter $(HOST_GOOS),linux freebsd),)
 BACKEND_BUILDS = build-x11 build-wayland
 endif
 
-.PHONY: all ci build build-x11 build-wayland wasm demo-wasm tests examples release upload
+.PHONY: all ci build build-x11 build-wayland wasm demo-wasm tests examples format release upload
 
 all: ci
 
@@ -48,6 +48,9 @@ tests:
 examples:
 	mkdir -p bin/examples
 	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -o bin/examples/ ./examples/...
+
+format:
+	@find . -type f -name '*.go' -not -path './.git/*' -print0 | xargs -0 -r gofmt -l | while IFS= read -r file; do gofmt -w "$$file" && printf '%s\n' "$$file"; done
 
 release:
 	git add .

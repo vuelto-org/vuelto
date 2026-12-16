@@ -23,14 +23,19 @@ import (
 	windowing "vuelto.pp.ua/internal/window"
 )
 
+const framerateWarningInterval = 5 * time.Second
+
+var primaryWindow *Window
+
 type Window struct {
-	Window        *windowing.Window
-	Title         string
-	Width, Height int
-	FPS           int
-	startTime     time.Time
-	delta         float64
-	NotFirstLoop  bool
+	Window               *windowing.Window
+	Title                string
+	Width, Height        int
+	FPS                  int
+	startTime            time.Time
+	lastFramerateWarning time.Time
+	delta                float64
+	NotFirstLoop         bool
 
 	Event *event.Event
 }
@@ -76,7 +81,7 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 	gl.Enable(gl.TEXTURE_2D, gl.BLEND)
 	gl.EnableBlend()
 
-	return &Window{
+	w := &Window{
 		Window:    window,
 		Title:     title,
 		Width:     width,
@@ -84,7 +89,12 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 		Event:     events,
 		FPS:       60,
 		startTime: time.Now(),
-	}, nil
+	}
+	if primaryWindow == nil {
+		primaryWindow = w
+	}
+
+	return w, nil
 }
 
 // Set callback to the resize of the window
@@ -123,7 +133,7 @@ func (w *Window) Close() bool {
 	return true
 }
 
-// Refreshes te window. Run this at the end of your loop (except if you're having multiple windows)
+// Refreshes the window. Multi-window applications are paced once by the primary window.
 func (w *Window) Refresh() {
 	w.SetCurrent()
 
@@ -131,16 +141,19 @@ func (w *Window) Refresh() {
 
 	elapsed := time.Since(w.startTime)
 
-	if w.FPS > 0 {
+	if w == primaryWindow && w.FPS > 0 {
 		expectedTime := time.Second / time.Duration(w.FPS)
 		sleepTime := expectedTime - elapsed
 
 		if sleepTime > 0 {
 			time.Sleep(sleepTime)
 		} else if w.NotFirstLoop {
-			if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); !enabled {
+			now := time.Now()
+			if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); !enabled &&
+				(w.lastFramerateWarning.IsZero() || now.Sub(w.lastFramerateWarning) >= framerateWarningInterval) {
 				log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
 				log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+				w.lastFramerateWarning = now
 			}
 		}
 	}

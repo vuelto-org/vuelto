@@ -12,7 +12,7 @@ The target can be changed with `SetFPS`:
 w.SetFPS(144)
 ```
 
-`SetFPS` only accepts a value greater than zero. Passing `0` or a negative value leaves the current target unchanged.
+`SetFPS` only accepts a value greater than zero. Passing `0` or a negative value leaves the current target unchanged. In a multi-window application, only the primary window paces the shared loop; the other windows refresh without duplicate pacing or low-framerate warnings.
 
 To read the configured target:
 
@@ -68,7 +68,7 @@ The return value is a `float32` measured in seconds.
 
 ## Low-framerate warnings
 
-Native builds warn after the first completed loop when the frame takes longer than the configured target and no sleep is performed. The warning indicates that the application is running below the requested FPS.
+Native builds warn after the first completed loop when the frame takes longer than the configured target and no sleep is performed. The warning indicates that the application is running below the requested FPS. Each window emits the warning immediately on the first over-budget frame, then at most once every five seconds while the slowdown continues.
 
 The first loop is excluded so that initialization work does not immediately trigger a warning. To disable these native warnings, set:
 
