@@ -10,7 +10,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-package vuelto
+package ui
 
 import (
 	"embed"
@@ -23,18 +23,6 @@ import (
 	"vuelto.pp.ua/internal/trita"
 )
 
-type Font struct {
-	X, Y          float32
-	Width, Height float32
-
-	buffer  *gl.Buffer
-	texture *gl.Texture
-	indices []uint16
-	program *gl.Program
-
-	Renderer *UIRenderer
-}
-
 type FontEmbed struct {
 	Filesystem embed.FS
 	Font       string
@@ -44,8 +32,20 @@ type FontHTTP struct {
 	Url string
 }
 
+type Font struct {
+	X, Y          float32
+	Width, Height float32
+
+	buffer  *gl.Buffer
+	texture *gl.Texture
+	indices []uint16
+	program *gl.Program
+
+	Renderer *Context
+}
+
 // Loads a new image and returns a Image struct. Can be later drawn using the Draw() method
-func (r *UIRenderer) LoadFont(fontFile any, text string, x, y float32, size int) (*Font, error) {
+func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*Font, error) {
 	r.Window.SetCurrent()
 
 	vertexShader, err := gl.NewShader(gl.VertexShader{

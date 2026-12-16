@@ -42,6 +42,7 @@ nav:
       - 📚 Shapes: "demo/1/index.html"
       - 📚 Images: "demo/2/index.html"
       - 📚 Rendering: "demo/3/index.html"
+      - 🔤 Fonts: "demo/4/index.html"
 
   - Roadmap:
       - 📅 Upcoming: "roadmap/index.md"
@@ -58,6 +59,7 @@ nav:
 
 theme:
   name: material
+  variant: modern
   custom_dir: website/overrides
 
   logo: /logo/pfp-nobg.png

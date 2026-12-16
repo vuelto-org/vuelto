@@ -35,12 +35,12 @@ func main() {
 		log.Fatalln(err)
 	}
 
-	image, err := ren2.LoadImage("test/test/tree.png", 0.1, -0.1, 0.4, -0.4, nil)
+	image, err := ren2.LoadImage("tests/rundown/tree.png", 0.1, -0.1, 0.4, -0.4, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	image1, err := ren2.LoadImage("test/test/galaxy.png", -0.1, -0.1, 0.4, 0.4, nil)
+	image1, err := ren2.LoadImage("tests/rundown/galaxy.png", -0.1, -0.1, 0.4, 0.4, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}

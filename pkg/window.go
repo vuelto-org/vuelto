@@ -23,14 +23,19 @@ import (
 	windowing "vuelto.pp.ua/internal/window"
 )
 
+const framerateWarningInterval = 5 * time.Second
+
+var primaryWindow *Window
+
 type Window struct {
-	Window        *windowing.Window
-	Title         string
-	Width, Height int
-	FPS           int
-	startTime     time.Time
-	delta         float64
-	NotFirstLoop  bool
+	Window               *windowing.Window
+	Title                string
+	Width, Height        int
+	FPS                  int
+	startTime            time.Time
+	lastFramerateWarning time.Time
+	delta                float64
+	NotFirstLoop         bool
 
 	Event *event.Event
 }
@@ -76,14 +81,20 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 	gl.Enable(gl.TEXTURE_2D, gl.BLEND)
 	gl.EnableBlend()
 
-	return &Window{
-		Window: window,
-		Title:  title,
-		Width:  width,
-		Height: height,
-		Event:  events,
-		FPS:    60,
-	}, nil
+	w := &Window{
+		Window:    window,
+		Title:     title,
+		Width:     width,
+		Height:    height,
+		Event:     events,
+		FPS:       60,
+		startTime: time.Now(),
+	}
+	if primaryWindow == nil {
+		primaryWindow = w
+	}
+
+	return w, nil
 }
 
 // Set callback to the resize of the window
@@ -122,34 +133,40 @@ func (w *Window) Close() bool {
 	return true
 }
 
-// Refreshes te window. Run this at the end of your loop (except if you're having multiple windows)
+// Refreshes the window. Multi-window applications are paced once by the primary window.
 func (w *Window) Refresh() {
 	w.SetCurrent()
 
 	w.Window.HandleEvents()
-	w.Window.UpdateBuffers()
-	gl.Clear()
 
-	endTime := time.Since(w.startTime)
-	w.delta = endTime.Seconds()
+	elapsed := time.Since(w.startTime)
 
-	expectedTime := time.Second.Nanoseconds() / int64(w.FPS)
-	sleepTime := expectedTime - endTime.Nanoseconds()
+	if w == primaryWindow && w.FPS > 0 {
+		expectedTime := time.Second / time.Duration(w.FPS)
+		sleepTime := expectedTime - elapsed
 
-	if sleepTime > 0 {
-		time.Sleep(time.Duration(sleepTime))
-	} else if w.NotFirstLoop {
-		if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); enabled == false {
-			log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
-			log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+		if sleepTime > 0 {
+			time.Sleep(sleepTime)
+		} else if w.NotFirstLoop {
+			now := time.Now()
+			if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); !enabled &&
+				(w.lastFramerateWarning.IsZero() || now.Sub(w.lastFramerateWarning) >= framerateWarningInterval) {
+				log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
+				log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+				w.lastFramerateWarning = now
+			}
 		}
 	}
+
+	w.Window.UpdateBuffers()
+	gl.Clear()
 
 	if !w.NotFirstLoop {
 		w.NotFirstLoop = true
 	}
 
 	now := time.Now()
+	w.delta = now.Sub(w.startTime).Seconds()
 	w.startTime = now
 	w.UnsetCurrent()
 }
@@ -174,7 +191,9 @@ func (w *Window) GetDeltaTime() float32 {
 }
 
 func (w *Window) SetFPS(fps int) {
-	w.FPS = fps
+	if fps > 0 {
+		w.FPS = fps
+	}
 }
 
 func (w *Window) GetFPS() int {

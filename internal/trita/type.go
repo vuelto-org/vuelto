@@ -12,9 +12,7 @@
 
 package trita
 
-import (
-	"reflect"
-)
+import "reflect"
 
 const Func = reflect.Func
 

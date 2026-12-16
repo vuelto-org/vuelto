@@ -38,10 +38,8 @@ type Window struct {
 	Height       int
 	Transparency bool
 
-	lastTime      time.Time
-	deltaTime     float32
-	desiredFPS    int
-	frameDuration time.Duration
+	lastTime  time.Time
+	deltaTime float32
 }
 
 var initialized bool
@@ -54,9 +52,7 @@ func InitWindow() (*Window, error) {
 	}
 
 	w := &Window{
-		desiredFPS:    60,
-		frameDuration: time.Second / 60,
-		lastTime:      time.Now(),
+		lastTime: time.Now(),
 	}
 
 	w.JSCanvas = web.Document.GetElementById("vuelto")
@@ -168,24 +164,8 @@ func (w *Window) HandleEvents() {
 	now := time.Now()
 	w.deltaTime = float32(now.Sub(w.lastTime).Seconds())
 	w.lastTime = now
-
-	duration := time.Since(w.lastTime)
-	if duration < w.frameDuration {
-		time.Sleep(w.frameDuration - duration)
-	}
 }
 
 func (w *Window) GetDeltaTime() float32 {
 	return w.deltaTime
-}
-
-func (w *Window) SetFPS(fps int) {
-	if fps > 0 {
-		w.desiredFPS = fps
-		w.frameDuration = time.Second / time.Duration(fps)
-	}
-}
-
-func (w *Window) GetFPS() int {
-	return w.desiredFPS
 }

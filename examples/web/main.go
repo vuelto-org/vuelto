@@ -1,4 +1,4 @@
-// This works in the web too! This is because of the images being embedded!
+// This works in the web too! This is because of the images being embedded / loaded from http!
 package main
 
 import (

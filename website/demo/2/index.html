@@ -9,9 +9,14 @@
   <body>
     <script>
       const go = new Go();
-      WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then((result) => {
-        go.run(result.instance);
-      });
+      const instantiateFromBytes = () =>
+        fetch("main.wasm")
+          .then((response) => response.arrayBuffer())
+          .then((bytes) => WebAssembly.instantiate(bytes, go.importObject));
+      const instance = WebAssembly.instantiateStreaming
+        ? WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).catch(instantiateFromBytes)
+        : instantiateFromBytes();
+      instance.then((result) => go.run(result.instance));
     </script>
   </body>
 </html>

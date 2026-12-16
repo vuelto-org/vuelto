@@ -23,11 +23,15 @@ type Vector3D struct {
 	Z float32
 }
 
+type Number interface {
+	~int | ~int32 | ~int64 | ~float32 | ~float64
+}
+
 // Creates a new 2D vector with x and y values
-func NewVector2D(x, y float32) *Vector2D {
+func NewVector2D[T Number](x, y T) *Vector2D {
 	return &Vector2D{
-		X: x,
-		Y: y,
+		X: float32(x),
+		Y: float32(y),
 	}
 }
 
@@ -52,11 +56,11 @@ func SubtractVector2D(v1, v2 Vector2D) *Vector2D {
 }
 
 // Creates a new 3D vector with x, y and z values
-func NewVector3D(x, y, z float32) *Vector3D {
+func NewVector3D[T Number](x, y, z T) *Vector3D {
 	return &Vector3D{
-		X: x,
-		Y: y,
-		Z: z,
+		X: float32(x),
+		Y: float32(y),
+		Z: float32(z),
 	}
 }
 
