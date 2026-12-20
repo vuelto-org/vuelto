@@ -72,7 +72,9 @@ func (c *Context) NewElement(elementType any, coordinates Coordinates) error {
 			file:        userElement.Font,
 			context:     c,
 		}
-		font.loadFont()
+		if err := font.loadFont(); err != nil {
+			return err
+		}
 
 		element.Type = font
 		element.Coordinates = coordinates

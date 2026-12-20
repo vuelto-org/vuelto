@@ -139,7 +139,7 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 		if options.Contrast != 0 {
 			img = processing.Contrast(img, options.Contrast)
 		}
-		if !options.Invert {
+		if options.Invert {
 			img = processing.Invert(img)
 		}
 

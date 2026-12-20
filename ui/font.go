@@ -106,6 +106,8 @@ func (f *Font) loadFont() error {
 	switch fontFile := f.file.(type) {
 	case string:
 		file = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile, f.text, f.size)
+	case FontPath:
+		file = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile.Path, f.text, f.size)
 	case FontEmbed:
 		file = font.LoadAsEmbed(f.context.Window.Width, f.context.Window.Height, fontFile.Filesystem, fontFile.Font, f.text, f.size)
 	case FontHTTP:
