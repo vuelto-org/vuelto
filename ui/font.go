@@ -43,6 +43,7 @@ type Font struct {
 
 	coordinates *vuelto.Vector2D
 	shapeSize   *vuelto.Vector2D
+	anchor      Anchor
 
 	buffer  *gl.Buffer
 	texture *gl.Texture
@@ -118,7 +119,12 @@ func (f *Font) loadFont() error {
 	texture.Configure(file, gl.NEAREST)
 	texture.UnBind()
 
-	x, y := f.coordinates.Pos()
+	position := (Coordinates{
+		Coordinates: *f.coordinates,
+		Anchor:      f.anchor,
+	}).position(*vuelto.NewVector2D(file.Width, file.Height))
+	x, y := position.Pos()
+
 	vertices := []float32{
 		x, y, 0.0, 0.0, 1.0,
 		x, y - file.Height, 0.0, 0.0, 0.0,
@@ -146,8 +152,12 @@ func (f *Font) loadFont() error {
 func (f *Font) draw() {
 	f.context.Renderer.Window.SetCurrent()
 
-	x, y := f.coordinates.Pos()
 	width, height := f.shapeSize.Pos()
+	position := (Coordinates{
+		Coordinates: *f.coordinates,
+		Anchor:      f.anchor,
+	}).position(*f.shapeSize)
+	x, y := position.Pos()
 
 	vertices := []float32{
 		x, y, 0.0, 0.0, 1.0,

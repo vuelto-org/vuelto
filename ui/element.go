@@ -34,6 +34,24 @@ type Coordinates struct {
 	Anchor      Anchor
 }
 
+func (c Coordinates) position(size vuelto.Vector2D) vuelto.Vector2D {
+	x, y := c.Coordinates.Pos()
+	width, height := size.Pos()
+
+	switch c.Anchor {
+	case AnchorLeftTop:
+		x, y = -1+x, 1-y
+	case AnchorRightTop:
+		x, y = 1-x-width, 1-y
+	case AnchorLeftBottom:
+		x, y = -1+x, -1+y+height
+	case AnchorRightBottom:
+		x, y = 1-x-width, -1+y+height
+	}
+
+	return vuelto.Vector2D{X: x, Y: y}
+}
+
 type Element struct {
 	Type        any
 	Coordinates Coordinates
@@ -49,6 +67,7 @@ func (c *Context) NewElement(elementType any, coordinates Coordinates) error {
 		font := Font{
 			size:        userElement.Size,
 			coordinates: &coordinates.Coordinates,
+			anchor:      coordinates.Anchor,
 			text:        userElement.Text,
 			file:        userElement.Font,
 			context:     c,
