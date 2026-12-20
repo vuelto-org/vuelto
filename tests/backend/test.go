@@ -99,7 +99,7 @@ func main() {
 		1, 2, 3, // bottom-left, top-right, top-left
 	}
 
-	mytext := font.LoadAsHTTP(500, 500, "https://github.com/fusionengine-org/fusion/raw/refs/heads/main/src/fusionengine/external/font.ttf", "TESTESTEST", 30, 0, 0)
+	mytext := font.LoadAsHTTP(500, 500, "https://github.com/fusionengine-org/fusion/raw/refs/heads/main/src/fusionengine/external/font.ttf", "TESTESTEST", 30)
 
 	vertices := []float32{
 		0, 0, 0.0, 0.0, 1.0,
