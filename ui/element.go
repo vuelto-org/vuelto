@@ -13,31 +13,55 @@
 package ui
 
 import (
-	"vuelto.pp.ua/pkg"
+	"errors"
+
+	vuelto "vuelto.pp.ua/pkg"
 )
 
+type Anchor uint8
+
+const (
+	AnchorNone Anchor = iota
+	AnchorLeftTop
+	AnchorRightTop
+	AnchorLeftBottom
+	AnchorRightBottom
+)
+
+type Coordinates struct {
+	Coordinates vuelto.Vector2D
+	Size        vuelto.Vector2D
+	Anchor      Anchor
+}
+
 type Element struct {
-	Type           any
-	CoordinateBase any
+	Type        any
+	Coordinates Coordinates
+	Draw        func()
 }
 
-type PresetCoordinates struct {
-	// supports "full", "left-top", "right-top", "left-bottom" and "right-bottom"
-	Preset string
+func (c *Context) NewElement(elementType any, coordinates Coordinates) error {
+	var element Element
+	element.Coordinates = coordinates
 
-	Coordinates *vuelto.Vector2D
-	Size        *vuelto.Vector2D
-	Offset      *vuelto.Vector2D
+	switch userElement := elementType.(type) {
+	case Label:
+		font := Font{
+			size:        userElement.Size,
+			coordinates: &coordinates.Coordinates,
+			text:        userElement.Text,
+			file:        userElement.Font,
+			context:     c,
+		}
+		font.loadFont()
+
+		element.Type = font
+		element.Coordinates = coordinates
+		element.Draw = font.draw
+	default:
+		return errors.New("Failed to detect font type")
+	}
+
+	c.Elements = append(c.Elements, element)
+	return nil
 }
-
-type DeviceCoordinates struct {
-	Coordinates *vuelto.Vector2D
-	Size        *vuelto.Vector2D
-}
-
-type PixelCoordinates struct {
-	Coordinates *vuelto.Vector2D
-	Size        *vuelto.Vector2D
-}
-
-func (c *Context) NewElement(elementType any, coordinateBase any) {}

@@ -27,3 +27,9 @@ func NewUIContext(w *vuelto.Window, r *vuelto.Renderer2D) *Context {
 		Renderer: r,
 	}
 }
+
+func (c *Context) Draw() {
+	for _, element := range c.Elements {
+		element.Draw()
+	}
+}

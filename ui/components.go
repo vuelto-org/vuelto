@@ -12,6 +12,8 @@
 
 package ui
 
-type Layout struct {
-	Context *Context
+type Label struct {
+	Text string
+	Size float32
+	Font any
 }

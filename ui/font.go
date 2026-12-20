@@ -20,7 +20,7 @@ import (
 	"vuelto.pp.ua/internal/font"
 	"vuelto.pp.ua/internal/gl"
 	"vuelto.pp.ua/internal/gl/ushaders"
-	"vuelto.pp.ua/internal/trita"
+	vuelto "vuelto.pp.ua/pkg"
 )
 
 type FontEmbed struct {
@@ -32,21 +32,28 @@ type FontHTTP struct {
 	Url string
 }
 
+type FontPath struct {
+	Path string
+}
+
 type Font struct {
-	X, Y          float32
-	Width, Height float32
+	size float32
+	text string
+	file any
+
+	coordinates *vuelto.Vector2D
+	shapeSize   *vuelto.Vector2D
 
 	buffer  *gl.Buffer
 	texture *gl.Texture
 	indices []uint16
 	program *gl.Program
 
-	Renderer *Context
+	context *Context
 }
 
-// Loads a new image and returns a Image struct. Can be later drawn using the Draw() method
-func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*Font, error) {
-	r.Window.SetCurrent()
+func (f *Font) loadFont() error {
+	f.context.Window.SetCurrent()
 
 	vertexShader, err := gl.NewShader(gl.VertexShader{
 		WebShader:     ushaders.WebVShader,
@@ -54,7 +61,7 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	})
 
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new VertexShader used for font\n %s", err)
+		return fmt.Errorf("Failed to create a new VertexShader used for font\n %s", err)
 	}
 
 	fragmentShader, err := gl.NewShader(gl.FragmentShader{
@@ -63,7 +70,7 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	})
 
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new FragmentShader used for font\n %s", err)
+		return fmt.Errorf("Failed to create a new FragmentShader used for font\n %s", err)
 	}
 
 	vertexShader.Compile()
@@ -80,13 +87,13 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	location, err := program.UniformLocation("uniformColor")
 	location.Set(1, 1, 1, 1)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find uniformColor location used for font\n %s", err)
+		return fmt.Errorf("Failed to find uniformColor location used for font\n %s", err)
 	}
 
 	location, err = program.UniformLocation("useTexture")
 	location.Set(1)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find useTexture location used for font\n %s", err)
+		return fmt.Errorf("Failed to find useTexture location used for font\n %s", err)
 	}
 
 	indices := []uint16{
@@ -95,17 +102,15 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	}
 
 	var file *font.Font
-	switch trita.YourType(fontFile) {
-	case trita.YourType(""):
-		file = font.Load(r.Window.Width, r.Window.Height, fontFile.(string), text, size, x, y)
-	case trita.YourType(FontEmbed{}):
-		embed := fontFile.(FontEmbed)
-		file = font.LoadAsEmbed(r.Window.Width, r.Window.Height, embed.Filesystem, embed.Font, text, size, x, y)
-	case trita.YourType(FontHTTP{}):
-		http := fontFile.(FontHTTP)
-		file = font.LoadAsHTTP(r.Window.Width, r.Window.Height, http.Url, text, size, x, y)
+	switch fontFile := f.file.(type) {
+	case string:
+		file = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile, f.text, f.size)
+	case FontEmbed:
+		file = font.LoadAsEmbed(f.context.Window.Width, f.context.Window.Height, fontFile.Filesystem, fontFile.Font, f.text, f.size)
+	case FontHTTP:
+		file = font.LoadAsHTTP(f.context.Window.Width, f.context.Window.Height, fontFile.Url, f.text, f.size)
 	default:
-		return nil, errors.New("Failed to detect font type")
+		return errors.New("Failed to detect font type")
 	}
 
 	texture := gl.GenTexture()
@@ -113,6 +118,7 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	texture.Configure(file, gl.NEAREST)
 	texture.UnBind()
 
+	x, y := f.coordinates.Pos()
 	vertices := []float32{
 		x, y, 0.0, 0.0, 1.0,
 		x, y - file.Height, 0.0, 0.0, 0.0,
@@ -126,33 +132,28 @@ func (r *Context) LoadFont(fontFile any, text string, x, y float32, size int) (*
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
 
-	r.Window.UnsetCurrent()
+	f.context.Window.UnsetCurrent()
 
-	return &Font{
-		X: x,
-		Y: y,
+	f.buffer = buffer
+	f.texture = texture
+	f.indices = indices
+	f.program = program
+	f.shapeSize = vuelto.NewVector2D(file.Width, file.Height)
 
-		Width:  file.Width,
-		Height: file.Height,
-
-		buffer:  buffer,
-		texture: texture,
-		indices: indices,
-		program: program,
-
-		Renderer: r,
-	}, nil
+	return nil
 }
 
-// Draws the image that's loaded before.
-func (f *Font) Draw() {
-	f.Renderer.Window.SetCurrent()
+func (f *Font) draw() {
+	f.context.Renderer.Window.SetCurrent()
+
+	x, y := f.coordinates.Pos()
+	width, height := f.shapeSize.Pos()
 
 	vertices := []float32{
-		f.X, f.Y, 0.0, 0.0, 1.0,
-		f.X, f.Y - f.Height, 0.0, 0.0, 0.0,
-		f.X + f.Width, f.Y - f.Height, 0.0, 1.0, 0.0,
-		f.X + f.Width, f.Y, 0.0, 1.0, 1.0,
+		x, y, 0.0, 0.0, 1.0,
+		x, y - height, 0.0, 0.0, 0.0,
+		x + width, y - height, 0.0, 1.0, 0.0,
+		x + width, y, 0.0, 1.0, 1.0,
 	}
 
 	f.program.Use()
@@ -166,5 +167,5 @@ func (f *Font) Draw() {
 	f.buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
 	f.program.UnUse()
 
-	f.Renderer.Window.UnsetCurrent()
+	f.context.Renderer.Window.UnsetCurrent()
 }

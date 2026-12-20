@@ -38,7 +38,7 @@ type Font struct {
 	Widthbound, Heightbound int
 }
 
-func Load(width, height int, fontPath string, text string, size int, x, y float32) *Font {
+func Load(width, height int, fontPath string, text string, size float32) *Font {
 	if os.Getenv("VUELTO_DISABLE_BUILD_ERRORS") == "" {
 		panic("Load() is not supported in web assembly")
 	} else {
@@ -46,15 +46,15 @@ func Load(width, height int, fontPath string, text string, size int, x, y float3
 	}
 }
 
-func LoadAsEmbed(width, height int, fs embed.FS, fontPath string, text string, size int, x, y float32) *Font {
+func LoadAsEmbed(width, height int, fs embed.FS, fontPath string, text string, size float32) *Font {
 	fontBytes, err := fs.ReadFile(fontPath)
 	if err != nil {
 		log.Fatalf("Failed to read embedded font '%s': %v", fontPath, err)
 	}
-	return createFontTexture(width, height, fontBytes, size, text, x, y)
+	return createFontTexture(width, height, fontBytes, size, text)
 }
 
-func LoadAsHTTP(width, height int, fontUrl, text string, size int, x, y float32) *Font {
+func LoadAsHTTP(width, height int, fontUrl, text string, size float32) *Font {
 	if !(len(fontUrl) > 4 && (fontUrl[:7] == "http://" || fontUrl[:8] == "https://")) {
 		panic("LoadFontAsHTTP() only supports HTTP and HTTPS paths")
 	}
@@ -74,10 +74,10 @@ func LoadAsHTTP(width, height int, fontUrl, text string, size int, x, y float32)
 		log.Fatalf("Failed to read font data from '%s': %v", fontUrl, err)
 	}
 
-	return createFontTexture(width, height, fontBytes, size, text, x, y)
+	return createFontTexture(width, height, fontBytes, size, text)
 }
 
-func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x, y float32) *Font {
+func createFontTexture(w, h int, fontBytes []byte, fontSize float32, text string) *Font {
 	tt, err := opentype.Parse(fontBytes)
 	if err != nil {
 		log.Fatalf("failed to parse font: %v", err)
@@ -113,8 +113,8 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x,
 	drawer.DrawString(text)
 
 	rgbaImg := image.NewRGBA(img.Bounds())
-	for y := 0; y < heightBounds; y++ {
-		for x := 0; x < widthBounds; x++ {
+	for y := range heightBounds {
+		for x := range widthBounds {
 			rgbaImg.Set(x, heightBounds-1-y, img.At(x, y))
 		}
 	}
