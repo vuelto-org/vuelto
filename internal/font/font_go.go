@@ -92,8 +92,9 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize float32, text string
 	}
 
 	fontBounds, _ := font.BoundString(face, text)
-	widthBounds := (fontBounds.Max.X - fontBounds.Min.X).Ceil() + 8
-	heightBounds := (fontBounds.Max.Y - fontBounds.Min.Y).Ceil() + 8
+	const padding = 4
+	widthBounds := (fontBounds.Max.X - fontBounds.Min.X).Ceil() + padding*2
+	heightBounds := (fontBounds.Max.Y - fontBounds.Min.Y).Ceil() + padding*2
 
 	img := image.NewRGBA(image.Rect(0, 0, widthBounds, heightBounds))
 
@@ -104,8 +105,8 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize float32, text string
 	}
 
 	drawer.Dot = fixed.Point26_6{
-		X: fixed.I(0),
-		Y: fixed.I(heightBounds),
+		X: fixed.I(padding) - fontBounds.Min.X,
+		Y: fixed.I(padding) - fontBounds.Min.Y,
 	}
 
 	drawer.DrawString(text)

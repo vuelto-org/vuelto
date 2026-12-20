@@ -18,13 +18,24 @@ func main() {
 	uic := gui.NewUIContext(w, r)
 
 	err = uic.NewElement(gui.Label{
-		Text: "Hello, world!",
+		Text: "Unanchored",
 		Size: 55,
 		Font: gui.FontHTTP{Url: "https://raw.githubusercontent.com/blobject/agave/master/dist/Agave-Regular.ttf"},
 	}, gui.Coordinates{
-		Coordinates: *vuelto.NewVector2D(-0.1, -0.1),
+		Coordinates: *vuelto.NewVector2D(-0.9, 0.9),
 	})
+	if err != nil {
+		log.Fatalln(err)
+	}
 
+	err = uic.NewElement(gui.Label{
+		Text: "Right anchored",
+		Size: 55,
+		Font: gui.FontHTTP{Url: "https://raw.githubusercontent.com/blobject/agave/master/dist/Agave-Regular.ttf"},
+	}, gui.Coordinates{
+		Coordinates: *vuelto.NewVector2D(0.1, 0.1),
+		Anchor:      gui.AnchorRightTop,
+	})
 	if err != nil {
 		log.Fatalln(err)
 	}
