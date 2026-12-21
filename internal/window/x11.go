@@ -16,6 +16,7 @@ package windowing
 
 import (
 	"fmt"
+	"image"
 	"runtime"
 	"unsafe"
 
@@ -262,6 +263,32 @@ func (w *Window) SetTitle(title string) {
 		}
 		x11.XChangeProperty(w.display, w.window, netWMName, utf8String, 8, x11.XPropModeReplace, ptr, int32(len(title)))
 	}
+	x11.XFlush(w.display)
+}
+
+func (w *Window) SetIcon(icon image.Image) {
+	if w.display == 0 || w.window == 0 || icon == nil {
+		return
+	}
+	width, height, pixels := iconPixels(icon)
+	if width == 0 || height == 0 {
+		return
+	}
+
+	data := make([]uint, 2+width*height)
+	data[0] = uint(width)
+	data[1] = uint(height)
+	for i := 0; i < width*height; i++ {
+		r, g, b, a := pixels[i*4], pixels[i*4+1], pixels[i*4+2], pixels[i*4+3]
+		data[i+2] = uint(a)<<24 | uint(r)<<16 | uint(g)<<8 | uint(b)
+	}
+
+	atom := x11.XInternAtom(w.display, "_NET_WM_ICON", false)
+	if atom == 0 {
+		return
+	}
+	x11.XChangeProperty(w.display, w.window, atom, x11.XACardinal, 32, x11.XPropModeReplace, unsafe.Pointer(&data[0]), int32(len(data)))
+	runtime.KeepAlive(data)
 	x11.XFlush(w.display)
 }
 

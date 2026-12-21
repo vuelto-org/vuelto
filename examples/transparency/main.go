@@ -4,6 +4,7 @@ package main
 import (
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -12,6 +13,7 @@ func main() {
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w.SetIcon(exampleicon.Image())
 
 	for !w.Close() {
 		w.Refresh()

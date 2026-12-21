@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -11,6 +12,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	w.SetIcon(exampleicon.Image())
 
 	r := w.NewRenderer2D()
 	marker, err := r.NewRect(0, 0, 0.05, 0.05, [4]int{245, 220, 80, 255})

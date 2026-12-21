@@ -14,6 +14,7 @@ package vuelto
 
 import (
 	"fmt"
+	"image"
 	"log"
 	"os"
 	"time"
@@ -113,6 +114,12 @@ func (w *Window) SetResizable(resizable bool) {
 // Sets the title of the window.
 func (w *Window) SetTitle(title string) {
 	w.Window.SetTitle(title)
+}
+
+// Sets the window icon. Pass nil to leave the current icon unchanged.
+// Wayland requires a compositor that supports the optional xdg_toplevel_icon_v1 protocol.
+func (w *Window) SetIcon(icon image.Image) {
+	w.Window.SetIcon(icon)
 }
 
 // Sets the size of the window.

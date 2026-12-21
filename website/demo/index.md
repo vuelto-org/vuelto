@@ -1,6 +1,6 @@
 # 🔍 Demos
 
-Hey and welcome to the demo section! Here you can find a list of demos that demonstrate how to use Vuelto in different scenarios. All of these work in the web!
+Hey and welcome to the demo section! Here you can find browser-compatible examples that demonstrate how to use Vuelto in different scenarios. Examples that require native audio, transparent windows, or multiple windows are not available in the browser.
 
 !!! warning
     These demo's might take a while to load, depending on the hardware. Please be patient.
@@ -10,7 +10,12 @@ Hey and welcome to the demo section! Here you can find a list of demos that demo
 
 ## 🧩 All examples
 
-- [Shapes example](1/index.html)
-- [Images example](2/index.html)
-- [Rendering example](3/index.html)
-- [Fonts example](4/index.html)
+- [Shapes example](shapes/index.html)
+- [Images example](images/index.html)
+- [Web example](web/index.html)
+- [Fonts example](fonts/index.html)
+- [Basic window example](basic-window/index.html)
+- [Events example](events/index.html)
+- [Pixelmap example](pixelmap/index.html)
+- [Vectors example](vectors/index.html)
+- [Window example](window/index.html)

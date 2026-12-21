@@ -15,6 +15,7 @@
 package windowing
 
 import (
+	"image"
 	"runtime"
 
 	"vuelto.pp.ua/internal/window/glfw"
@@ -105,6 +106,11 @@ func (w *Window) SetTransparency(opacity float32) {
 
 func (w *Window) SetTitle(title string) {
 	w.GlfwWindow.SetTitle(title)
+}
+
+func (w *Window) SetIcon(icon image.Image) {
+	width, height, pixels := iconPixels(icon)
+	w.GlfwWindow.SetIcon(width, height, pixels)
 }
 
 func (w *Window) SetSize(width, height int) {

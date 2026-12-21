@@ -15,7 +15,9 @@
 package windowing
 
 import (
+	"encoding/binary"
 	"fmt"
+	"image"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -26,6 +28,12 @@ import (
 
 	wl "vuelto.pp.ua/internal/window/wayland"
 )
+
+type waylandIconResource struct {
+	icon   wl.WlProxy
+	buffer wl.WlProxy
+	memory []byte
+}
 
 type Window struct {
 	Resizable bool
@@ -48,9 +56,12 @@ type Window struct {
 	keyboard   wl.WlProxy
 	pointer    wl.WlProxy
 
-	surface     wl.WlProxy
-	xdgSurface  wl.WlProxy
-	xdgToplevel wl.WlProxy
+	surface       wl.WlProxy
+	xdgSurface    wl.WlProxy
+	xdgToplevel   wl.WlProxy
+	shm           wl.WlProxy
+	iconManager   wl.WlProxy
+	iconResources []waylandIconResource
 
 	eglDisplay wl.EGLDisplay
 	eglConfig  wl.EGLConfig
@@ -94,6 +105,7 @@ var (
 	seatListener        []uintptr
 	keyboardListener    []uintptr
 	pointerListener     []uintptr
+	iconManagerListener []uintptr
 )
 
 func registerWindow(w *Window) uintptr {
@@ -151,6 +163,13 @@ func initListeners() {
 					w.seat = wl.WlRegistryBind(registry, name, wl.WlSeatInterface, v)
 					if w.seat != 0 {
 						wl.WlProxyAddListener(w.seat, seatListener, w.id)
+					}
+				case "wl_shm":
+					w.shm = wl.WlRegistryBind(registry, name, wl.WlShmInterface, 1)
+				case "xdg_toplevel_icon_manager_v1":
+					w.iconManager = wl.WlRegistryBind(registry, name, wl.XdgToplevelIconManagerInterface, 1)
+					if w.iconManager != 0 {
+						wl.WlProxyAddListener(w.iconManager, iconManagerListener, w.id)
 					}
 				}
 			}),
@@ -368,6 +387,13 @@ func initListeners() {
 			purego.NewCallback(func(data uintptr, pointer wl.WlProxy, axis uint32, discrete int32) {
 			}),
 		}
+
+		iconManagerListener = []uintptr{
+			purego.NewCallback(func(data uintptr, manager wl.WlProxy, size int32) {
+			}),
+			purego.NewCallback(func(data uintptr, manager wl.WlProxy) {
+			}),
+		}
 	})
 }
 
@@ -564,6 +590,77 @@ func (w *Window) SetTitle(title string) {
 	}
 }
 
+func (w *Window) SetIcon(icon image.Image) {
+	if icon == nil || w.iconManager == 0 || w.shm == 0 || w.xdgToplevel == 0 || w.surface == 0 {
+		return
+	}
+
+	width, height, rgba := iconPixels(icon)
+	if width == 0 || height == 0 {
+		return
+	}
+	size := width
+	if height > size {
+		size = height
+	}
+	maxInt := int(^uint(0) >> 1)
+	maxInt32 := int(^uint32(0) >> 1)
+	if size > maxInt/4/size || size > maxInt32/4/size {
+		return
+	}
+
+	squareRGBA := make([]byte, size*size*4)
+	offsetX, offsetY := (size-width)/2, (size-height)/2
+	for y := 0; y < height; y++ {
+		src := y * width * 4
+		dst := ((y+offsetY)*size + offsetX) * 4
+		copy(squareRGBA[dst:dst+width*4], rgba[src:src+width*4])
+	}
+
+	argb := make([]byte, len(squareRGBA))
+	for i := 0; i < len(squareRGBA); i += 4 {
+		r, g, b, a := squareRGBA[i], squareRGBA[i+1], squareRGBA[i+2], squareRGBA[i+3]
+		binary.NativeEndian.PutUint32(argb[i:], uint32(a)<<24|uint32(r)<<16|uint32(g)<<8|uint32(b))
+	}
+
+	buffer, memory, err := wl.WlShmCreateBuffer(w.shm, int32(size), int32(size), argb)
+	if err != nil {
+		return
+	}
+	iconProxy := wl.WlXdgToplevelIconManagerCreateIcon(w.iconManager)
+	if iconProxy == 0 {
+		wl.WlBufferDestroy(buffer)
+		wl.WlDisplayRoundtrip(w.display)
+		syscall.Munmap(memory)
+		return
+	}
+
+	wl.WlXdgToplevelIconAddBuffer(iconProxy, buffer, 1)
+	wl.WlXdgToplevelIconManagerSetIcon(w.iconManager, w.xdgToplevel, iconProxy)
+	wl.WlSurfaceCommit(w.surface)
+	w.iconResources = append(w.iconResources, waylandIconResource{
+		icon:   iconProxy,
+		buffer: buffer,
+		memory: memory,
+	})
+	wl.WlDisplayFlush(w.display)
+	if len(w.iconResources) > 1 {
+		wl.WlDisplayRoundtrip(w.display)
+		previous := w.iconResources[:len(w.iconResources)-1]
+		current := w.iconResources[len(w.iconResources)-1]
+		for _, resource := range previous {
+			wl.WlXdgToplevelIconDestroy(resource.icon)
+			wl.WlBufferDestroy(resource.buffer)
+		}
+		wl.WlDisplayFlush(w.display)
+		wl.WlDisplayRoundtrip(w.display)
+		for _, resource := range previous {
+			syscall.Munmap(resource.memory)
+		}
+		w.iconResources = []waylandIconResource{current}
+	}
+}
+
 func (w *Window) SetSize(width, height int) {
 	w.Width = width
 	w.Height = height
@@ -687,6 +784,31 @@ func (w *Window) Destroy() {
 	if w.id != 0 {
 		unregisterWindow(w.id)
 		w.id = 0
+	}
+	if w.iconManager != 0 && w.xdgToplevel != 0 && w.surface != 0 {
+		wl.WlXdgToplevelIconManagerSetIcon(w.iconManager, w.xdgToplevel, 0)
+		wl.WlSurfaceCommit(w.surface)
+		wl.WlDisplayRoundtrip(w.display)
+	}
+	for _, resource := range w.iconResources {
+		wl.WlXdgToplevelIconDestroy(resource.icon)
+		wl.WlBufferDestroy(resource.buffer)
+	}
+	if len(w.iconResources) > 0 {
+		wl.WlDisplayFlush(w.display)
+		wl.WlDisplayRoundtrip(w.display)
+		for _, resource := range w.iconResources {
+			syscall.Munmap(resource.memory)
+		}
+		w.iconResources = nil
+	}
+	if w.iconManager != 0 {
+		wl.WlXdgToplevelIconManagerDestroy(w.iconManager)
+		w.iconManager = 0
+	}
+	if w.shm != 0 {
+		wl.WlProxyDestroy(w.shm)
+		w.shm = 0
 	}
 	if w.eglDisplay != 0 {
 		wl.EglMakeCurrent(w.eglDisplay, 0, 0, 0)

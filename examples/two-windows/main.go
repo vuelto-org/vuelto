@@ -5,6 +5,7 @@ import (
 	"embed"
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -16,11 +17,13 @@ func main() {
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w1.SetIcon(exampleicon.Image())
 
 	w2, err := vuelto.NewWindow("Two Windows Example - Vuelto", 800, 600, false, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w2.SetIcon(exampleicon.Image())
 
 	ren1 := w1.NewRenderer2D()
 	ren2 := w2.NewRenderer2D()

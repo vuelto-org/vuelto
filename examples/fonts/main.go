@@ -5,6 +5,7 @@ import (
 	"embed"
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 	gui "vuelto.pp.ua/ui"
 )
@@ -17,6 +18,7 @@ func main() {
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w.SetIcon(exampleicon.Image())
 	r := w.NewRenderer2D()
 
 	uic := gui.NewUIContext(w, r)

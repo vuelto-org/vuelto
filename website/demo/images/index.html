@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Images example</title>
+    <script src="../wasm_exec.js"></script>
+  </head>
+  <body>
+    <script>
+      const go = new Go();
+      const instantiateFromBytes = () =>
+        fetch("main.wasm")
+          .then((response) => response.arrayBuffer())
+          .then((bytes) => WebAssembly.instantiate(bytes, go.importObject));
+      const instance = WebAssembly.instantiateStreaming
+        ? WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).catch(instantiateFromBytes)
+        : instantiateFromBytes();
+      instance.then((result) => go.run(result.instance));
+    </script>
+  </body>
+</html>

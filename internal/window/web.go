@@ -16,7 +16,11 @@
 package windowing
 
 import (
+	"bytes"
+	"encoding/base64"
 	"errors"
+	"image"
+	"image/png"
 	"os"
 	"syscall/js"
 	"time"
@@ -139,6 +143,31 @@ func (w *Window) SetTransparency(alpha float32) {
 
 func (w *Window) SetTitle(title string) {
 	web.Document.Set("title", title)
+}
+
+func (w *Window) SetIcon(icon image.Image) {
+	if icon == nil || icon.Bounds().Dx() <= 0 || icon.Bounds().Dy() <= 0 {
+		return
+	}
+
+	var encoded bytes.Buffer
+	if err := png.Encode(&encoded, icon); err != nil {
+		return
+	}
+	iconURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(encoded.Bytes())
+	document := js.Global().Get("document")
+	head := document.Get("head")
+	if head.IsNull() || head.IsUndefined() {
+		return
+	}
+	link := document.Call("querySelector", "link[rel~='icon']")
+	if link.IsNull() || link.IsUndefined() {
+		link = document.Call("createElement", "link")
+		link.Set("rel", "icon")
+		head.Call("appendChild", link)
+	}
+	link.Set("type", "image/png")
+	link.Set("href", iconURL)
 }
 
 func (w *Window) SetSize(width, height int) {

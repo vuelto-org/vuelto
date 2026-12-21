@@ -16,8 +16,10 @@ package wayland
 
 import (
 	"fmt"
+	"os"
 	"runtime"
 	"sync"
+	"syscall"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -136,12 +138,17 @@ var (
 	WlSeatInterface       *wlInterface
 	WlKeyboardInterface   *wlInterface
 	WlPointerInterface    *wlInterface
+	WlShmInterface        *wlInterface
+	WlShmPoolInterface    *wlInterface
+	WlBufferInterface     *wlInterface
 )
 
 var (
-	XdgWmBaseInterface   *wlInterface
-	XdgSurfaceInterface  *wlInterface
-	XdgToplevelInterface *wlInterface
+	XdgWmBaseInterface              *wlInterface
+	XdgSurfaceInterface             *wlInterface
+	XdgToplevelInterface            *wlInterface
+	XdgToplevelIconManagerInterface *wlInterface
+	XdgToplevelIconInterface        *wlInterface
 )
 
 var (
@@ -280,6 +287,42 @@ func initXdgInterfaces() {
 	}
 }
 
+func initXdgIconInterfaces() {
+	nullTypes := make([]*wlInterface, 2)
+	iconBufferTypes := []*wlInterface{WlBufferInterface}
+	iconMethods := []wlMessage{
+		{Name: cStr("destroy"), Signature: cStr(""), Types: &nullTypes[0]},
+		{Name: cStr("set_name"), Signature: cStr("s"), Types: &nullTypes[0]},
+		{Name: cStr("add_buffer"), Signature: cStr("oi"), Types: &iconBufferTypes[0]},
+	}
+	XdgToplevelIconInterface = &wlInterface{
+		Name:        cStr("xdg_toplevel_icon_v1"),
+		Version:     1,
+		MethodCount: int32(len(iconMethods)),
+		Methods:     &iconMethods[0],
+	}
+
+	createIconTypes := []*wlInterface{XdgToplevelIconInterface}
+	setIconTypes := []*wlInterface{XdgToplevelInterface, XdgToplevelIconInterface}
+	managerMethods := []wlMessage{
+		{Name: cStr("destroy"), Signature: cStr(""), Types: &nullTypes[0]},
+		{Name: cStr("create_icon"), Signature: cStr("n"), Types: &createIconTypes[0]},
+		{Name: cStr("set_icon"), Signature: cStr("o?o"), Types: &setIconTypes[0]},
+	}
+	managerEvents := []wlMessage{
+		{Name: cStr("icon_size"), Signature: cStr("i"), Types: &nullTypes[0]},
+		{Name: cStr("done"), Signature: cStr(""), Types: &nullTypes[0]},
+	}
+	XdgToplevelIconManagerInterface = &wlInterface{
+		Name:        cStr("xdg_toplevel_icon_manager_v1"),
+		Version:     1,
+		MethodCount: int32(len(managerMethods)),
+		Methods:     &managerMethods[0],
+		EventCount:  int32(len(managerEvents)),
+		Events:      &managerEvents[0],
+	}
+}
+
 func InitWayland() error {
 	waylandMu.Lock()
 	defer waylandMu.Unlock()
@@ -325,8 +368,12 @@ func InitWayland() error {
 	WlSeatInterface = loadInterface(wlLib, "wl_seat_interface")
 	WlKeyboardInterface = loadInterface(wlLib, "wl_keyboard_interface")
 	WlPointerInterface = loadInterface(wlLib, "wl_pointer_interface")
+	WlShmInterface = loadInterface(wlLib, "wl_shm_interface")
+	WlShmPoolInterface = loadInterface(wlLib, "wl_shm_pool_interface")
+	WlBufferInterface = loadInterface(wlLib, "wl_buffer_interface")
 
 	initXdgInterfaces()
+	initXdgIconInterfaces()
 
 	purego.RegisterLibFunc(&cWlEglWindowCreate, wlEglLib, "wl_egl_window_create")
 	purego.RegisterLibFunc(&cWlEglWindowDestroy, wlEglLib, "wl_egl_window_destroy")
@@ -429,6 +476,94 @@ func WlRegistryBind(registry WlProxy, name uint32, iface *wlInterface, version u
 		0,
 	}
 	return cWlProxyMarshalArrayFlags(registry, 0, iface, version, 0, &args[0])
+}
+
+func WlXdgToplevelIconManagerCreateIcon(manager WlProxy) WlProxy {
+	args := [1]WlArgument{0}
+	return cWlProxyMarshalArrayFlags(manager, 1, XdgToplevelIconInterface, cWlProxyGetVersion(manager), 0, &args[0])
+}
+
+func WlXdgToplevelIconManagerSetIcon(manager, toplevel, icon WlProxy) {
+	args := [2]WlArgument{WlArgument(toplevel), WlArgument(icon)}
+	cWlProxyMarshalArrayFlags(manager, 2, nil, cWlProxyGetVersion(manager), 0, &args[0])
+}
+
+func WlXdgToplevelIconManagerDestroy(manager WlProxy) {
+	if manager != 0 {
+		cWlProxyMarshalArrayFlags(manager, 0, nil, cWlProxyGetVersion(manager), WlMarshalFlagDestroy, nil)
+	}
+}
+
+func WlXdgToplevelIconAddBuffer(icon, buffer WlProxy, scale int32) {
+	args := [2]WlArgument{WlArgument(buffer), WlArgument(uint32(scale))}
+	cWlProxyMarshalArrayFlags(icon, 2, nil, cWlProxyGetVersion(icon), 0, &args[0])
+}
+
+func WlXdgToplevelIconDestroy(icon WlProxy) {
+	if icon != 0 {
+		cWlProxyMarshalArrayFlags(icon, 0, nil, cWlProxyGetVersion(icon), WlMarshalFlagDestroy, nil)
+	}
+}
+
+func WlShmCreateBuffer(shm WlProxy, width, height int32, pixels []byte) (WlProxy, []byte, error) {
+	maxInt32 := int32(^uint32(0) >> 1)
+	if shm == 0 || WlShmPoolInterface == nil || WlBufferInterface == nil ||
+		width <= 0 || height <= 0 || width > maxInt32/4 || height > maxInt32/width {
+		return 0, nil, fmt.Errorf("invalid Wayland shared-memory buffer dimensions")
+	}
+	size := int64(width) * int64(height) * 4
+	if size <= 0 || size > int64(int32(^uint32(0)>>1)) || int64(len(pixels)) != size {
+		return 0, nil, fmt.Errorf("invalid Wayland shared-memory buffer size")
+	}
+
+	file, err := os.CreateTemp("", "vuelto-window-icon-*")
+	if err != nil {
+		return 0, nil, fmt.Errorf("failed to create Wayland icon shared memory: %w", err)
+	}
+	name := file.Name()
+	defer os.Remove(name)
+	if err := file.Truncate(size); err != nil {
+		file.Close()
+		return 0, nil, fmt.Errorf("failed to size Wayland icon shared memory: %w", err)
+	}
+
+	mapped, err := syscall.Mmap(int(file.Fd()), 0, int(size), syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_SHARED)
+	if err != nil {
+		file.Close()
+		return 0, nil, fmt.Errorf("failed to map Wayland icon shared memory: %w", err)
+	}
+	copy(mapped, pixels)
+
+	poolArgs := [3]WlArgument{0, WlArgument(uint32(file.Fd())), WlArgument(uint32(size))}
+	pool := cWlProxyMarshalArrayFlags(shm, 0, WlShmPoolInterface, cWlProxyGetVersion(shm), 0, &poolArgs[0])
+	if pool == 0 {
+		syscall.Munmap(mapped)
+		file.Close()
+		return 0, nil, fmt.Errorf("failed to create Wayland shared-memory pool")
+	}
+
+	bufferArgs := [6]WlArgument{
+		0,
+		0,
+		WlArgument(uint32(width)),
+		WlArgument(uint32(height)),
+		WlArgument(uint32(width * 4)),
+		0,
+	}
+	buffer := cWlProxyMarshalArrayFlags(pool, 0, WlBufferInterface, cWlProxyGetVersion(pool), 0, &bufferArgs[0])
+	cWlProxyMarshalArrayFlags(pool, 1, nil, cWlProxyGetVersion(pool), WlMarshalFlagDestroy, nil)
+	file.Close()
+	if buffer == 0 {
+		syscall.Munmap(mapped)
+		return 0, nil, fmt.Errorf("failed to create Wayland icon buffer")
+	}
+	return buffer, mapped, nil
+}
+
+func WlBufferDestroy(buffer WlProxy) {
+	if buffer != 0 {
+		cWlProxyMarshalArrayFlags(buffer, 0, nil, cWlProxyGetVersion(buffer), WlMarshalFlagDestroy, nil)
+	}
 }
 
 func WlCompositorCreateSurface(compositor WlProxy) WlProxy {

@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -11,6 +12,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	w.SetIcon(exampleicon.Image())
 
 	player, err := vuelto.OpenAudioFile("examples/audio/tone.wav")
 	if err != nil {

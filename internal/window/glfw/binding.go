@@ -56,6 +56,12 @@ type Window struct {
 	resizeCallbackPtr uintptr
 }
 
+type Image struct {
+	Width  int32
+	Height int32
+	Pixels *uint8
+}
+
 var (
 	cInit                       func() int32
 	cTerminate                  func()
@@ -65,6 +71,7 @@ var (
 	cSetWindowAttrib            func(window uintptr, attrib, value int32)
 	cSetWindowOpacity           func(window uintptr, opacity float32)
 	cSetWindowTitle             func(window uintptr, title *uint8)
+	cSetWindowIcon              func(window uintptr, count int32, images *Image)
 	cSetWindowSize              func(window uintptr, width, height int32)
 	cGetWindowSize              func(window uintptr, width, height *int32)
 	cGetFramebufferSize         func(window uintptr, width, height *int32)
@@ -133,6 +140,7 @@ func Init() error {
 	purego.RegisterLibFunc(&cSetWindowAttrib, libGLFW, "glfwSetWindowAttrib")
 	purego.RegisterLibFunc(&cSetWindowOpacity, libGLFW, "glfwSetWindowOpacity")
 	purego.RegisterLibFunc(&cSetWindowTitle, libGLFW, "glfwSetWindowTitle")
+	purego.RegisterLibFunc(&cSetWindowIcon, libGLFW, "glfwSetWindowIcon")
 	purego.RegisterLibFunc(&cSetWindowSize, libGLFW, "glfwSetWindowSize")
 	purego.RegisterLibFunc(&cGetWindowSize, libGLFW, "glfwGetWindowSize")
 	purego.RegisterLibFunc(&cGetFramebufferSize, libGLFW, "glfwGetFramebufferSize")
@@ -252,6 +260,15 @@ func (w *Window) SetTitle(title string) {
 	if cSetWindowTitle != nil {
 		cSetWindowTitle(w.handle, Str(title))
 	}
+}
+
+func (w *Window) SetIcon(width, height int, pixels []byte) {
+	maxInt32 := int(^uint32(0) >> 1)
+	if cSetWindowIcon == nil || w.handle == 0 || width <= 0 || height <= 0 || width > maxInt32 || height > maxInt32 || len(pixels) == 0 {
+		return
+	}
+	img := Image{Width: int32(width), Height: int32(height), Pixels: &pixels[0]}
+	cSetWindowIcon(w.handle, 1, &img)
 }
 
 func (w *Window) SetSize(width, height int) {
