@@ -12,7 +12,7 @@ import (
 var embeddedFiles embed.FS
 
 func main() {
-	w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, true, false)
+	w, err := vuelto.NewWindow("Images Example - Vuelto", 800, 600, true, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
@@ -33,7 +33,24 @@ func main() {
 		log.Fatalln(err)
 	}
 
-	imageTwo, err := ren.LoadImage(imageEmbedTwo, 0, 0, 1, 1, nil)
+	imageTwo, err := ren.LoadImage(imageEmbedTwo, 0, 0, 1, 1, &vuelto.ImageOptions{
+		Blur:     0.5,
+		Contrast: 3,
+		Sharpen:  1,
+		Invert:   true,
+	})
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	pathImage, err := ren.LoadImage("examples/images/tree.png", -0.5, -0.5, 0.35, 0.35, nil)
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	httpImage, err := ren.LoadImage(vuelto.ImageHTTP{
+		Url: "https://raw.githubusercontent.com/vuelto-org/vuelto/stable/examples/images/tree.png",
+	}, 0.5, -0.5, 0.35, 0.35, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}
@@ -41,6 +58,8 @@ func main() {
 	for !w.Close() {
 		imageTwo.Draw()
 		imageOne.Draw()
+		pathImage.Draw()
+		httpImage.Draw()
 		w.Refresh()
 	}
 }

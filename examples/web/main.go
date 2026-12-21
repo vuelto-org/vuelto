@@ -12,7 +12,7 @@ import (
 var embeddedFiles embed.FS
 
 func main() {
-	w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, true, false)
+	w, err := vuelto.NewWindow("Web Example - Vuelto", 800, 600, true, false)
 	if err != nil {
 		log.Fatalln(err)
 	}

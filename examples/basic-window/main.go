@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	w, err := vuelto.NewWindow("hi", 800, 600, false, false)
+	w, err := vuelto.NewWindow("Basic Window Example - Vuelto", 800, 600, false, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
