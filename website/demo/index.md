@@ -14,7 +14,6 @@ Hey and welcome to the demo section! Here you can find browser-compatible exampl
 - [Images example](images/index.html)
 - [Web example](web/index.html)
 - [Fonts example](fonts/index.html)
-- [Basic window example](basic-window/index.html)
 - [Events example](events/index.html)
 - [Pixelmap example](pixelmap/index.html)
 - [Vectors example](vectors/index.html)

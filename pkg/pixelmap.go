@@ -80,7 +80,7 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(1)
+	location.SetBool(true)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to find useTexture location for PixelMap\n %s", err)
 	}

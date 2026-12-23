@@ -49,8 +49,73 @@ body {
   opacity: 0;
 }
 
-.loading-screen.has-error .loading-spinner {
+.loading-screen.has-error .loading-spinner,
+.loading-screen.has-exited .loading-spinner {
   display: none;
+}
+
+.loading-screen.has-exited img {
+  max-height: 38vh;
+}
+
+.exit-details[hidden] {
+  display: none;
+}
+
+.exit-details {
+  display: flex;
+  flex-direction: column;
+  width: min(88vw, 760px);
+  max-height: 42vh;
+  gap: 0.6rem;
+}
+
+.exit-details h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.demo-logs {
+  box-sizing: border-box;
+  max-height: 32vh;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.35rem;
+  background: #08090b;
+  color: #e7e7e7;
+  font: 0.82rem/1.45 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.exit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.copy-logs {
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #ffad57;
+  color: #171717;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-logs:hover {
+  background: #ffc078;
+}
+
+.copy-status {
+  font-size: 0.85rem;
 }
 
 @keyframes loading-spin {

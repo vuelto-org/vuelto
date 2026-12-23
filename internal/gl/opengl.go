@@ -185,6 +185,14 @@ func (p *Program) UniformLocation(location string) (*Location, error) {
 	return &Location{UniformLocation: loc}, nil
 }
 
+func (l *Location) SetBool(value bool) {
+	var uniformValue int32
+	if value {
+		uniformValue = 1
+	}
+	gl.Uniform1i(l.UniformLocation, uniformValue)
+}
+
 func (l *Location) Set(arg ...float32) error {
 	switch len(arg) {
 	case 1:
@@ -290,9 +298,9 @@ func (t *Texture) UnBind() {
 
 func (t *Texture) Configure(inputImage any, filter *Arguments) error {
 	switch outputImage := inputImage.(type) {
-	case image.Image:
+	case *image.Image:
 		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(outputImage.Width), int32(outputImage.Height), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(outputImage.Texture))
-	case font.Font:
+	case *font.Font:
 		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(outputImage.Widthbound), int32(outputImage.Heightbound), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(outputImage.Texture))
 	default:
 		return errors.New("Unknown texture type")

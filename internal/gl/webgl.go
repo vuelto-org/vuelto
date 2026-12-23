@@ -132,6 +132,14 @@ func (p *Program) UniformLocation(location string) (*Location, error) {
 	}, nil
 }
 
+func (l *Location) SetBool(value bool) {
+	var uniformValue int32
+	if value {
+		uniformValue = 1
+	}
+	webgl.Uniform1i(l.UniformLocation, uniformValue)
+}
+
 func (l *Location) Set(arg ...float32) error {
 	switch len(arg) {
 	case 1:
@@ -241,9 +249,9 @@ func (t *Texture) UnBind() {
 func (t *Texture) Configure(inputImage any, filter *Arguments) error {
 
 	switch outputImage := inputImage.(type) {
-	case image.Image:
+	case *image.Image:
 		webgl.TexImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, outputImage.Width, outputImage.Height, 0, webgl.RGBA, webgl.UNSIGNED_BYTE, outputImage.Texture)
-	case font.Font:
+	case *font.Font:
 		webgl.TexImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, outputImage.Widthbound, outputImage.Heightbound, 0, webgl.RGBA, webgl.UNSIGNED_BYTE, outputImage.Texture)
 	default:
 		return errors.New("Unknown texture type")

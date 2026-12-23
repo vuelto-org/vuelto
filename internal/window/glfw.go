@@ -139,6 +139,10 @@ func (w *Window) UpdateBuffers() {
 	w.GlfwWindow.SwapBuffers()
 }
 
+func (w *Window) ShouldClearAfterPresent() bool {
+	return true
+}
+
 func (w *Window) ContextCurrent() {
 	w.GlfwWindow.MakeContextCurrent()
 }

@@ -92,7 +92,7 @@ func (f *Font) loadFont() error {
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(1)
+	location.SetBool(true)
 	if err != nil {
 		return fmt.Errorf("Failed to find useTexture location used for font\n %s", err)
 	}

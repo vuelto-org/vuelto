@@ -100,7 +100,7 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(1)
+	location.SetBool(true)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to find useTexture location used for image\n %s", err)
 	}

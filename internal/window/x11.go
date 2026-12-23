@@ -435,6 +435,10 @@ func (w *Window) UpdateBuffers() {
 	}
 }
 
+func (w *Window) ShouldClearAfterPresent() bool {
+	return true
+}
+
 func (w *Window) ContextCurrent() {
 	if w.display != 0 && w.window != 0 && w.context != 0 {
 		x11.GLXMakeCurrent(w.display, x11.GLXDrawable(w.window), w.context)

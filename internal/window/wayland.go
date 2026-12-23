@@ -767,6 +767,10 @@ func (w *Window) UpdateBuffers() {
 	}
 }
 
+func (w *Window) ShouldClearAfterPresent() bool {
+	return true
+}
+
 func (w *Window) ContextCurrent() {
 	if w.eglDisplay != 0 && w.eglSurface != 0 && w.eglContext != 0 {
 		wl.EglMakeCurrent(w.eglDisplay, w.eglSurface, w.eglSurface, w.eglContext)

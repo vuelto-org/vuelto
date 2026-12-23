@@ -23,17 +23,16 @@ demo-wasm:
 	@set -eu; \
 	tmp_dir=$$(mktemp -d website/demo/.wasm.XXXXXX); \
 	trap 'rm -rf "$$tmp_dir"' EXIT; \
-	for demo in shapes images web fonts basic-window events pixelmap vectors window; do mkdir -p "$$tmp_dir/$$demo"; done; \
+	for demo in shapes images web fonts events pixelmap vectors window; do mkdir -p "$$tmp_dir/$$demo"; done; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/shapes/main.wasm" ./examples/shapes; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/images/main.wasm" ./examples/images; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/web/main.wasm" ./examples/web; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/fonts/main.wasm" ./examples/fonts; \
-	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/basic-window/main.wasm" ./examples/basic-window; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/events/main.wasm" ./examples/events; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/pixelmap/main.wasm" ./examples/pixelmap; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/vectors/main.wasm" ./examples/vectors; \
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) -o "$$tmp_dir/window/main.wasm" ./examples/window; \
-	for demo in shapes images web fonts basic-window events pixelmap vectors window; do mv "$$tmp_dir/$$demo/main.wasm" "website/demo/$$demo/main.wasm"; done
+	for demo in shapes images web fonts events pixelmap vectors window; do mv "$$tmp_dir/$$demo/main.wasm" "website/demo/$$demo/main.wasm"; done
 
 ifeq ($(filter $(HOST_GOOS),linux freebsd),)
 build-x11 build-wayland:

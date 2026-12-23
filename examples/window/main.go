@@ -25,7 +25,7 @@ func main() {
 
 	r := w.NewRenderer2D()
 	for !w.Close() {
-		r.ClearColor([4]int{35, 40, 55, 255})
+		r.ClearColor([4]int{100, 100, 100, 255})
 
 		width, height := w.GetSize()
 		_ = width

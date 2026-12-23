@@ -81,7 +81,7 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 		return nil, fmt.Errorf("Failed to init the GL module\n %s", err)
 	}
 
-	gl.Enable(gl.TEXTURE_2D, gl.BLEND)
+	gl.Enable(gl.BLEND)
 	gl.EnableBlend()
 
 	w := &Window{
@@ -199,7 +199,9 @@ func (w *Window) Refresh() {
 	}
 
 	w.Window.UpdateBuffers()
-	gl.Clear()
+	if w.Window.ShouldClearAfterPresent() {
+		gl.Clear()
+	}
 	w.signalFirstFrame()
 
 	if !w.NotFirstLoop {

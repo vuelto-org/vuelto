@@ -45,23 +45,22 @@ func main() {
 		log.Fatalln(err)
 	}
 
-	pathImage, err := ren.LoadImage("examples/images/tree.png", -0.5, -0.5, 0.35, 0.35, nil)
+	embeddedImage, err := ren.LoadImage(imageEmbedOne, -0.5, -0.5, 0.35, 0.35, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	httpImage, err := ren.LoadImage(vuelto.ImageHTTP{
-		Url: "https://raw.githubusercontent.com/vuelto-org/vuelto/stable/examples/images/tree.png",
-	}, 0.5, -0.5, 0.35, 0.35, nil)
+	embeddedGalaxy, err := ren.LoadImage(imageEmbedTwo, 0.5, -0.5, 0.35, 0.35, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}
 
 	for !w.Close() {
+		ren.ClearColor([4]int{35, 40, 55, 255})
 		imageTwo.Draw()
 		imageOne.Draw()
-		pathImage.Draw()
-		httpImage.Draw()
+		embeddedImage.Draw()
+		embeddedGalaxy.Draw()
 		w.Refresh()
 	}
 }

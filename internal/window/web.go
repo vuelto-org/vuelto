@@ -124,6 +124,11 @@ func DispatchFirstFrameEvent() {
 
 func (w *Window) UpdateBuffers() {}
 
+// ShouldClearAfterPresent leaves WebGL's drawing buffer intact until the browser composites it.
+func (w *Window) ShouldClearAfterPresent() bool {
+	return false
+}
+
 func (w *Window) SetResizable(resizable bool) {
 	if resizable {
 		w.JSCanvas.Set("width", web.Document.DocumentElement.ClientWidth())

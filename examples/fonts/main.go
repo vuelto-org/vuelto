@@ -29,10 +29,10 @@ func main() {
 	}{
 		{gui.Label{Text: "HTTP font", Size: 24, Font: gui.FontHTTP{Url: "https://raw.githubusercontent.com/blobject/agave/master/dist/Agave-Regular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(-0.9, 0.9)}},
 		{gui.Label{Text: "Embedded font", Size: 24, Font: gui.FontEmbed{Filesystem: fontAssets, Font: "goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(-0.9, 0.75)}},
-		{gui.Label{Text: "Left top", Size: 24, Font: gui.FontPath{Path: "examples/fonts/goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorLeftTop}},
-		{gui.Label{Text: "Right top", Size: 24, Font: "examples/fonts/goregular.ttf"}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorRightTop}},
-		{gui.Label{Text: "Left bottom", Size: 24, Font: "examples/fonts/goregular.ttf"}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorLeftBottom}},
-		{gui.Label{Text: "Right bottom", Size: 24, Font: "examples/fonts/goregular.ttf"}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorRightBottom}},
+		{gui.Label{Text: "Left top", Size: 24, Font: gui.FontEmbed{Filesystem: fontAssets, Font: "goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorLeftTop}},
+		{gui.Label{Text: "Right top", Size: 24, Font: gui.FontEmbed{Filesystem: fontAssets, Font: "goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorRightTop}},
+		{gui.Label{Text: "Left bottom", Size: 24, Font: gui.FontEmbed{Filesystem: fontAssets, Font: "goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorLeftBottom}},
+		{gui.Label{Text: "Right bottom", Size: 24, Font: gui.FontEmbed{Filesystem: fontAssets, Font: "goregular.ttf"}}, gui.Coordinates{Coordinates: *vuelto.NewVector2D(0.04, 0.08), Anchor: gui.AnchorRightBottom}},
 	}
 
 	for _, item := range labels {
