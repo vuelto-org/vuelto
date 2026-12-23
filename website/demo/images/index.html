@@ -5,18 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Images example</title>
     <script src="../wasm_exec.js"></script>
+    <link rel="stylesheet" href="../demo.css" />
   </head>
   <body>
-    <script>
-      const go = new Go();
-      const instantiateFromBytes = () =>
-        fetch("main.wasm")
-          .then((response) => response.arrayBuffer())
-          .then((bytes) => WebAssembly.instantiate(bytes, go.importObject));
-      const instance = WebAssembly.instantiateStreaming
-        ? WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).catch(instantiateFromBytes)
-        : instantiateFromBytes();
-      instance.then((result) => go.run(result.instance));
-    </script>
+    <main id="loading-screen" class="loading-screen">
+      <img src="../../logo/banner-nobg.png" alt="Vuelto Game Engine" />
+      <div class="loading-status" role="status" aria-live="polite">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span id="loading-message">Loading demo…</span>
+      </div>
+    </main>
+    <script src="../demo.js"></script>
   </body>
 </html>

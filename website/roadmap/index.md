@@ -6,9 +6,12 @@
         - [x] X11
         - [x] Wayland
 
+- [ ] Engine
+    - [ ] Give signals when everything is loaded (useful for web)
+
 - [ ] GUI
     - [ ] Buttons
-    - [ ] Text
+    - [x] Text
 
 - [ ] Networking
     - [ ] WebSockets
