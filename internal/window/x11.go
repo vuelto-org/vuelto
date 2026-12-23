@@ -426,6 +426,9 @@ func (w *Window) HandleEvents() {
 	}
 }
 
+// DispatchFirstFrameEvent is a no-op outside the browser.
+func DispatchFirstFrameEvent() {}
+
 func (w *Window) UpdateBuffers() {
 	if w.display != 0 && w.window != 0 {
 		x11.GLXSwapBuffers(w.display, x11.GLXDrawable(w.window))

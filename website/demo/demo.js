@@ -1,30 +1,19 @@
 const loadingScreen = document.getElementById("loading-screen");
 const loadingMessage = document.getElementById("loading-message");
 
-let canvasObserver;
-
 function hideLoadingScreen() {
   loadingScreen.classList.add("is-hidden");
-  canvasObserver.disconnect();
 }
 
 function showLoadingError(error) {
   console.error("Failed to start Vuelto demo:", error);
-  canvasObserver.disconnect();
+  window.removeEventListener("vuelto:first-frame", hideLoadingScreen);
   loadingScreen.classList.remove("is-hidden");
   loadingScreen.classList.add("has-error");
   loadingMessage.textContent = "Couldn't load this demo. Try refreshing the page.";
 }
 
-function checkForCanvas() {
-  if (document.getElementById("vuelto")) {
-    hideLoadingScreen();
-  }
-}
-
-canvasObserver = new MutationObserver(checkForCanvas);
-canvasObserver.observe(document.body, { childList: true });
-checkForCanvas();
+window.addEventListener("vuelto:first-frame", hideLoadingScreen, { once: true });
 
 async function instantiateWasm(go) {
   if (WebAssembly.instantiateStreaming) {

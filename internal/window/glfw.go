@@ -132,6 +132,9 @@ func (w *Window) HandleEvents() {
 	glfw.PollEvents()
 }
 
+// DispatchFirstFrameEvent is a no-op outside the browser.
+func DispatchFirstFrameEvent() {}
+
 func (w *Window) UpdateBuffers() {
 	w.GlfwWindow.SwapBuffers()
 }

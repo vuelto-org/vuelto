@@ -758,6 +758,9 @@ func (w *Window) HandleEvents() {
 	}
 }
 
+// DispatchFirstFrameEvent is a no-op outside the browser.
+func DispatchFirstFrameEvent() {}
+
 func (w *Window) UpdateBuffers() {
 	if w.eglDisplay != 0 && w.eglSurface != 0 {
 		wl.EglSwapBuffers(w.eglDisplay, w.eglSurface)

@@ -37,6 +37,8 @@ type Window struct {
 	lastFramerateWarning time.Time
 	delta                float64
 	NotFirstLoop         bool
+	firstFramePresented  bool
+	firstFrameCallbacks  []func(*Window)
 
 	Event *event.Event
 }
@@ -132,6 +134,37 @@ func (w *Window) GetSize() (int, int) {
 	return w.Window.GetSize()
 }
 
+// OnFirstFrame registers a callback that runs once after the first Refresh presents a frame.
+// The callback runs during Refresh. If the first frame was already presented, the callback
+// runs immediately when registered.
+func (w *Window) OnFirstFrame(callback func(*Window)) {
+	if callback == nil {
+		return
+	}
+
+	if w.firstFramePresented {
+		callback(w)
+		return
+	}
+
+	w.firstFrameCallbacks = append(w.firstFrameCallbacks, callback)
+}
+
+func (w *Window) signalFirstFrame() {
+	if w.firstFramePresented {
+		return
+	}
+
+	w.firstFramePresented = true
+	windowing.DispatchFirstFrameEvent()
+
+	callbacks := w.firstFrameCallbacks
+	w.firstFrameCallbacks = nil
+	for _, callback := range callbacks {
+		callback(w)
+	}
+}
+
 // Function created for a loop. Returns true when being closed, and returns false when being active.
 func (w *Window) Close() bool {
 	for !w.Window.Close() {
@@ -167,6 +200,7 @@ func (w *Window) Refresh() {
 
 	w.Window.UpdateBuffers()
 	gl.Clear()
+	w.signalFirstFrame()
 
 	if !w.NotFirstLoop {
 		w.NotFirstLoop = true

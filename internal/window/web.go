@@ -116,6 +116,12 @@ func (w *Window) ResizingCallback(inputFunc func(*Window, int, int)) {
 	})
 }
 
+// DispatchFirstFrameEvent notifies browser integrations that Vuelto presented its first frame.
+func DispatchFirstFrameEvent() {
+	event := js.Global().Get("CustomEvent").New("vuelto:first-frame")
+	js.Global().Get("window").Call("dispatchEvent", event)
+}
+
 func (w *Window) UpdateBuffers() {}
 
 func (w *Window) SetResizable(resizable bool) {

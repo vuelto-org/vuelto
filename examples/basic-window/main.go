@@ -14,6 +14,9 @@ func main() {
 		log.Fatalln(err)
 	}
 	w.SetIcon(exampleicon.Image())
+	w.OnFirstFrame(func(*vuelto.Window) {
+		log.Println("Basic window's first frame was presented")
+	})
 
 	for !w.Close() {
 		w.Refresh()
