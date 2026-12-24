@@ -1,5 +1,20 @@
 const loadingScreen = document.getElementById("loading-screen");
 const loadingMessage = document.getElementById("loading-message");
+const demoTitles = {
+  shapes: "Shapes",
+  images: "Images",
+  web: "Web",
+  fonts: "Fonts",
+  events: "Events",
+  pixelmap: "Pixelmap",
+  vectors: "Vectors",
+  window: "Window",
+};
+const demoName = window.location.hash.slice(1);
+const demoTitle = demoTitles[demoName];
+const wasmURL = demoTitle ? new URL(`${demoName}/main.wasm`, window.location.href) : null;
+
+document.title = demoTitle ? `${demoTitle} example` : "Vuelto demo";
 
 const exitDetails = document.createElement("section");
 exitDetails.className = "exit-details";
@@ -97,11 +112,11 @@ window.addEventListener("vuelto:first-frame", hideLoadingScreen, { once: true })
 async function instantiateWasm(go) {
   if (WebAssembly.instantiateStreaming) {
     try {
-      return await WebAssembly.instantiateStreaming(fetch("main.wasm", { cache: "no-cache" }), go.importObject);
+      return await WebAssembly.instantiateStreaming(fetch(wasmURL, { cache: "no-cache" }), go.importObject);
     } catch { }
   }
 
-  const response = await fetch("main.wasm", { cache: "no-cache" });
+  const response = await fetch(wasmURL, { cache: "no-cache" });
   if (!response.ok) {
     throw new Error(`WASM request failed with status ${response.status}`);
   }
@@ -111,6 +126,11 @@ async function instantiateWasm(go) {
 }
 
 async function startDemo() {
+  if (!wasmURL) {
+    showStopped("No demo selected", `Choose one of: ${Object.keys(demoTitles).join(", ")}`);
+    return;
+  }
+
   const go = new Go();
   let exitCode = 0;
   const originalExit = go.exit;

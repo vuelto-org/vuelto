@@ -10,11 +10,11 @@ Hey and welcome to the demo section! Here you can find browser-compatible exampl
 
 ## 🧩 All examples
 
-- [Shapes example](shapes/index.html)
-- [Images example](images/index.html)
-- [Web example](web/index.html)
-- [Fonts example](fonts/index.html)
-- [Events example](events/index.html)
-- [Pixelmap example](pixelmap/index.html)
-- [Vectors example](vectors/index.html)
-- [Window example](window/index.html)
+- [Shapes example](runner.html#shapes)
+- [Images example](runner.html#images)
+- [Web example](runner.html#web)
+- [Fonts example](runner.html#fonts)
+- [Events example](runner.html#events)
+- [Pixelmap example](runner.html#pixelmap)
+- [Vectors example](runner.html#vectors)
+- [Window example](runner.html#window)
