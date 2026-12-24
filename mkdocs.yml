@@ -39,10 +39,15 @@ nav:
           - 🎨 Rendering: "tutorials/beginner/rendering.md"
   - Demo:
       - 🏠 Demo: "demo/index.md"
-      - 📚 Shapes: "demo/1/index.html"
-      - 📚 Images: "demo/2/index.html"
-      - 📚 Rendering: "demo/3/index.html"
-      - 🔤 Fonts: "demo/4/index.html"
+      - 🧩 All:
+          - 📐 Shapes: "demo/shapes/index.html"
+          - 🖼️ Images: "demo/images/index.html"
+          - 🌐 Web: "demo/web/index.html"
+          - 🔤 Fonts: "demo/fonts/index.html"
+          - 🖱️ Events: "demo/events/index.html"
+          - 🎨 Pixelmap: "demo/pixelmap/index.html"
+          - ➗ Vectors: "demo/vectors/index.html"
+          - 🪟 Window: "demo/window/index.html"
 
   - Roadmap:
       - 📅 Upcoming: "roadmap/index.md"
