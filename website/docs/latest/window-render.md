@@ -62,3 +62,21 @@ for !window.Close() {
 ```
 
 Ensure all rendering tasks are enclosed within this loop to maintain smooth operation.
+
+### First frame signal
+
+Use `OnFirstFrame` to run a callback once the first `Refresh` has presented a frame. Register it before the game loop; if it is registered after the first frame, the callback runs immediately. This indicates the window has presented a frame; it does not wait for app-specific assets to finish loading.
+
+```go
+window.OnFirstFrame(func(*vuelto.Window) {
+    // The first frame has been presented.
+})
+```
+
+In web pages, Vuelto also dispatches a one-time `vuelto:first-frame` event on `window` after the first frame. Listen for it before starting the WASM app:
+
+```js
+window.addEventListener("vuelto:first-frame", () => {
+  document.querySelector("#loading-screen")?.remove();
+}, { once: true });
+```

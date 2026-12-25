@@ -16,19 +16,9 @@ type Renderer2D struct {
 	Window *Window
 }
 
-type UIRenderer struct {
-	Window *Window
-}
-
 // Creates a new renderer thats connected to the window.
 func (w *Window) NewRenderer2D() *Renderer2D {
 	return &Renderer2D{
-		Window: w,
-	}
-}
-
-func (w *Window) NewUIRenderer() *UIRenderer {
-	return &UIRenderer{
 		Window: w,
 	}
 }

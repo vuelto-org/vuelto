@@ -21,7 +21,6 @@ import (
 	"vuelto.pp.ua/internal/gl/ushaders"
 	"vuelto.pp.ua/internal/image"
 	"vuelto.pp.ua/internal/image/processing"
-	"vuelto.pp.ua/internal/trita"
 )
 
 type Image struct {
@@ -101,7 +100,7 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(1)
+	location.SetBool(true)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to find useTexture location used for image\n %s", err)
 	}
@@ -112,14 +111,13 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	}
 
 	var file *image.Image
-	switch trita.YourType(imageFile) {
-	case trita.YourType(""):
-		file = image.Load(imageFile.(string))
-	case trita.YourType(ImageEmbed{}):
-		embed := imageFile.(ImageEmbed)
-		file = image.LoadAsEmbed(embed.Filesystem, embed.Image)
-	case trita.YourType(ImageHTTP{}):
-		file = image.LoadAsHTTP(imageFile.(ImageHTTP).Url)
+	switch userImage := imageFile.(type) {
+	case string:
+		file = image.Load(userImage)
+	case ImageEmbed:
+		file = image.LoadAsEmbed(userImage.Filesystem, userImage.Image)
+	case ImageHTTP:
+		file = image.LoadAsHTTP(userImage.Url)
 	default:
 		return nil, errors.New("Failed to detect image type")
 	}
@@ -139,7 +137,7 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 		if options.Contrast != 0 {
 			img = processing.Contrast(img, options.Contrast)
 		}
-		if !options.Invert {
+		if options.Invert {
 			img = processing.Invert(img)
 		}
 

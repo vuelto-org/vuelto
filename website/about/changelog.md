@@ -1,7 +1,7 @@
 <!-- markdownlint-disable md024 -->
 # Vuelto Changelog
 
-## Unreleased (14/11/2026)
+## Vuelto 1.3.0 (04/12/2026)
 
 ### Breaking changes
 

@@ -4,14 +4,16 @@ package main
 import (
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
 func main() {
-	w, err := vuelto.NewWindow("hi", 800, 600, true, false)
+	w, err := vuelto.NewWindow("Shapes Example - Vuelto", 800, 600, true, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w.SetIcon(exampleicon.Image())
 
 	ren := w.NewRenderer2D()
 
@@ -37,6 +39,10 @@ func main() {
 		rect.Draw()
 		rect2.Draw()
 		line.Draw()
+
+		if err := ren.DrawRect(0.65, -0.65, 0.2, 0.2, [4]int{220, 80, 160, 255}); err != nil {
+			log.Fatal(err)
+		}
 
 		w.Refresh()
 	}

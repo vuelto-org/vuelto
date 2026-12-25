@@ -30,6 +30,8 @@ type Pixelmap struct {
 	vertices []float32
 	indices  []uint16
 	program  *gl.Program
+	buffer   *gl.Buffer
+	texture  *gl.Texture
 }
 
 // Loads a new pixelmap and returns a Pixelmap struct. Can be later drawn using Draw() method
@@ -65,10 +67,10 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	program.Use()
 
 	vertices := []float32{
-		-1, -1, 0.0, 0.0, 0.0,
-		-1, -1 - 1, 0.0, 0.0, 1.0,
-		-1 + 1, -1 - 1, 0.0, 1.0, 1.0,
-		-1 + 1, -1, 0.0, 1.0, 0.0,
+		-1, 1, 0.0, 0.0, 0.0,
+		-1, -1, 0.0, 0.0, 1.0,
+		1, -1, 0.0, 1.0, 1.0,
+		1, 1, 0.0, 1.0, 0.0,
 	}
 
 	location, err := program.UniformLocation("uniformColor")
@@ -78,7 +80,7 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(1)
+	location.SetBool(true)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to find useTexture location for PixelMap\n %s", err)
 	}
@@ -87,6 +89,26 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 		0, 1, 3,
 		1, 2, 3,
 	}
+
+	texture := gl.GenTexture()
+	texture.Bind()
+	if err := texture.Configure(image.LoadPixelmap(nil, r.Window.Width, r.Window.Height), gl.NEAREST); err != nil {
+		texture.UnBind()
+		r.Window.UnsetCurrent()
+		return nil, fmt.Errorf("Failed to configure Pixelmap texture\n %s", err)
+	}
+	texture.UnBind()
+
+	buffer := gl.GenBuffers(vertices, indices)
+	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		r.Window.UnsetCurrent()
+		return nil, fmt.Errorf("Failed to bind Pixelmap buffers\n %s", err)
+	}
+	buffer.Data()
+	gl.SetupVertexAttrib(program)
+	buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
+	program.UnUse()
+
 	r.Window.UnsetCurrent()
 
 	return &Pixelmap{
@@ -97,6 +119,8 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 		vertices: vertices,
 		indices:  indices,
 		program:  program,
+		buffer:   buffer,
+		texture:  texture,
 	}, nil
 }
 
@@ -123,26 +147,22 @@ func (p *Pixelmap) Draw() {
 
 	p.program.Use()
 
-	texture := gl.GenTexture()
-	texture.Bind()
-	texture.Configure(image.LoadPixelmap(p.Texture, p.Renderer.Window.Width, p.Renderer.Window.Height), gl.NEAREST)
-	texture.UnBind()
+	p.texture.Bind()
+	if err := p.texture.Configure(image.LoadPixelmap(p.Texture, p.Renderer.Window.Width, p.Renderer.Window.Height), gl.NEAREST); err != nil {
+		p.texture.UnBind()
+		p.Renderer.Window.UnsetCurrent()
+		return
+	}
+	p.texture.UnBind()
 
-	buffer := gl.GenBuffers(p.vertices, p.indices)
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	p.buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	p.buffer.Update(p.vertices)
 
-	buffer.Data()
-	gl.SetupVertexAttrib(p.program)
-
-	p.program.Use()
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
-	buffer.Update(p.vertices)
-
-	texture.Bind()
+	p.texture.Bind()
 	gl.DrawElements(p.indices)
-	texture.UnBind()
+	p.texture.UnBind()
 
-	buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
+	p.buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
 	p.program.UnUse()
 
 	p.Renderer.Window.UnsetCurrent()

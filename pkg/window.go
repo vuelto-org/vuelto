@@ -14,6 +14,7 @@ package vuelto
 
 import (
 	"fmt"
+	"image"
 	"log"
 	"os"
 	"time"
@@ -23,14 +24,21 @@ import (
 	windowing "vuelto.pp.ua/internal/window"
 )
 
+const framerateWarningInterval = 5 * time.Second
+
+var primaryWindow *Window
+
 type Window struct {
-	Window        *windowing.Window
-	Title         string
-	Width, Height int
-	FPS           int
-	startTime     time.Time
-	delta         float64
-	NotFirstLoop  bool
+	Window               *windowing.Window
+	Title                string
+	Width, Height        int
+	FPS                  int
+	startTime            time.Time
+	lastFramerateWarning time.Time
+	delta                float64
+	NotFirstLoop         bool
+	firstFramePresented  bool
+	firstFrameCallbacks  []func(*Window)
 
 	Event *event.Event
 }
@@ -73,17 +81,23 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 		return nil, fmt.Errorf("Failed to init the GL module\n %s", err)
 	}
 
-	gl.Enable(gl.TEXTURE_2D, gl.BLEND)
+	gl.Enable(gl.BLEND)
 	gl.EnableBlend()
 
-	return &Window{
-		Window: window,
-		Title:  title,
-		Width:  width,
-		Height: height,
-		Event:  events,
-		FPS:    60,
-	}, nil
+	w := &Window{
+		Window:    window,
+		Title:     title,
+		Width:     width,
+		Height:    height,
+		Event:     events,
+		FPS:       60,
+		startTime: time.Now(),
+	}
+	if primaryWindow == nil {
+		primaryWindow = w
+	}
+
+	return w, nil
 }
 
 // Set callback to the resize of the window
@@ -104,6 +118,12 @@ func (w *Window) SetTitle(title string) {
 	w.Window.SetTitle(title)
 }
 
+// Sets the window icon. Pass nil to leave the current icon unchanged.
+// Wayland requires a compositor that supports the optional xdg_toplevel_icon_v1 protocol.
+func (w *Window) SetIcon(icon image.Image) {
+	w.Window.SetIcon(icon)
+}
+
 // Sets the size of the window.
 func (w *Window) SetSize(width, height int) {
 	w.Window.SetSize(width, height)
@@ -114,6 +134,37 @@ func (w *Window) GetSize() (int, int) {
 	return w.Window.GetSize()
 }
 
+// OnFirstFrame registers a callback that runs once after the first Refresh presents a frame.
+// The callback runs during Refresh. If the first frame was already presented, the callback
+// runs immediately when registered.
+func (w *Window) OnFirstFrame(callback func(*Window)) {
+	if callback == nil {
+		return
+	}
+
+	if w.firstFramePresented {
+		callback(w)
+		return
+	}
+
+	w.firstFrameCallbacks = append(w.firstFrameCallbacks, callback)
+}
+
+func (w *Window) signalFirstFrame() {
+	if w.firstFramePresented {
+		return
+	}
+
+	w.firstFramePresented = true
+	windowing.DispatchFirstFrameEvent()
+
+	callbacks := w.firstFrameCallbacks
+	w.firstFrameCallbacks = nil
+	for _, callback := range callbacks {
+		callback(w)
+	}
+}
+
 // Function created for a loop. Returns true when being closed, and returns false when being active.
 func (w *Window) Close() bool {
 	for !w.Window.Close() {
@@ -122,34 +173,43 @@ func (w *Window) Close() bool {
 	return true
 }
 
-// Refreshes te window. Run this at the end of your loop (except if you're having multiple windows)
+// Refreshes the window. Multi-window applications are paced once by the primary window.
 func (w *Window) Refresh() {
 	w.SetCurrent()
 
 	w.Window.HandleEvents()
-	w.Window.UpdateBuffers()
-	gl.Clear()
 
-	endTime := time.Since(w.startTime)
-	w.delta = endTime.Seconds()
+	elapsed := time.Since(w.startTime)
 
-	expectedTime := time.Second.Nanoseconds() / int64(w.FPS)
-	sleepTime := expectedTime - endTime.Nanoseconds()
+	if w == primaryWindow && w.FPS > 0 {
+		expectedTime := time.Second / time.Duration(w.FPS)
+		sleepTime := expectedTime - elapsed
 
-	if sleepTime > 0 {
-		time.Sleep(time.Duration(sleepTime))
-	} else if w.NotFirstLoop {
-		if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); enabled == false {
-			log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
-			log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+		if sleepTime > 0 {
+			time.Sleep(sleepTime)
+		} else if w.NotFirstLoop {
+			now := time.Now()
+			if _, enabled := os.LookupEnv("VUELTO_DISABLE_FRAMERATE_WARNINGS"); !enabled &&
+				(w.lastFramerateWarning.IsZero() || now.Sub(w.lastFramerateWarning) >= framerateWarningInterval) {
+				log.Println("\033[33m WARNING: Application is running at a lower framerate then originally set. \033[0m")
+				log.Println("\033[33m To disable these warnings, please refer to the docs. \033[0m")
+				w.lastFramerateWarning = now
+			}
 		}
 	}
+
+	w.Window.UpdateBuffers()
+	if w.Window.ShouldClearAfterPresent() {
+		gl.Clear()
+	}
+	w.signalFirstFrame()
 
 	if !w.NotFirstLoop {
 		w.NotFirstLoop = true
 	}
 
 	now := time.Now()
+	w.delta = now.Sub(w.startTime).Seconds()
 	w.startTime = now
 	w.UnsetCurrent()
 }
@@ -174,7 +234,9 @@ func (w *Window) GetDeltaTime() float32 {
 }
 
 func (w *Window) SetFPS(fps int) {
-	w.FPS = fps
+	if fps > 0 {
+		w.FPS = fps
+	}
 }
 
 func (w *Window) GetFPS() int {

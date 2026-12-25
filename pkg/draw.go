@@ -35,6 +35,7 @@ func (r *Renderer2D) ClearColor(color [4]int) {
 		float32(color[2])/255,
 		float32(color[3])/255,
 	)
+	gl.Clear()
 	r.Window.UnsetCurrent()
 }
 

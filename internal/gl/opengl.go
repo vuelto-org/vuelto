@@ -22,7 +22,6 @@ import (
 	"vuelto.pp.ua/internal/font"
 	gl "vuelto.pp.ua/internal/gl/opengl"
 	"vuelto.pp.ua/internal/image"
-	"vuelto.pp.ua/internal/trita"
 )
 
 type Arguments struct {
@@ -69,19 +68,19 @@ var VBO = &Arguments{gl.ARRAY_BUFFER}
 var EBO = &Arguments{gl.ELEMENT_ARRAY_BUFFER}
 var VA = &Arguments{gl.VERTEX_ARRAY}
 
-func NewShader(shadertype any) (*Shader, error) {
-	switch trita.YourType(shadertype) {
-	case trita.YourType(FragmentShader{}):
+func NewShader(shaderType any) (*Shader, error) {
+	switch userShader := shaderType.(type) {
+	case FragmentShader:
 		return &Shader{
-			Type:          shadertype,
-			WebShader:     shadertype.(FragmentShader).WebShader,
-			DesktopShader: shadertype.(FragmentShader).DesktopShader,
+			Type:          userShader,
+			WebShader:     userShader.WebShader,
+			DesktopShader: userShader.DesktopShader,
 		}, nil
-	case trita.YourType(VertexShader{}):
+	case VertexShader:
 		return &Shader{
-			Type:          shadertype,
-			WebShader:     shadertype.(VertexShader).WebShader,
-			DesktopShader: shadertype.(VertexShader).DesktopShader,
+			Type:          userShader,
+			WebShader:     userShader.WebShader,
+			DesktopShader: userShader.DesktopShader,
 		}, nil
 	default:
 		return nil, errors.New("Failed to detect the shader type")
@@ -91,10 +90,10 @@ func NewShader(shadertype any) (*Shader, error) {
 func (s *Shader) Compile() error {
 	var shaderType uint32
 
-	switch trita.YourType(s.Type) {
-	case trita.YourType(VertexShader{}):
+	switch s.Type.(type) {
+	case VertexShader:
 		shaderType = gl.VERTEX_SHADER
-	case trita.YourType(FragmentShader{}):
+	case FragmentShader:
 		shaderType = gl.FRAGMENT_SHADER
 	default:
 		return errors.New("Failed to detect the type of shader")
@@ -184,6 +183,14 @@ func (p *Program) UniformLocation(location string) (*Location, error) {
 		return nil, fmt.Errorf("Uniform not found: %s", location)
 	}
 	return &Location{UniformLocation: loc}, nil
+}
+
+func (l *Location) SetBool(value bool) {
+	var uniformValue int32
+	if value {
+		uniformValue = 1
+	}
+	gl.Uniform1i(l.UniformLocation, uniformValue)
 }
 
 func (l *Location) Set(arg ...float32) error {
@@ -290,12 +297,10 @@ func (t *Texture) UnBind() {
 }
 
 func (t *Texture) Configure(inputImage any, filter *Arguments) error {
-	switch trita.YourType(inputImage) {
-	case trita.YourType(&image.Image{}):
-		outputImage := inputImage.(*image.Image)
+	switch outputImage := inputImage.(type) {
+	case *image.Image:
 		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(outputImage.Width), int32(outputImage.Height), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(outputImage.Texture))
-	case trita.YourType(&font.Font{}):
-		outputImage := inputImage.(*font.Font)
+	case *font.Font:
 		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(outputImage.Widthbound), int32(outputImage.Heightbound), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(outputImage.Texture))
 	default:
 		return errors.New("Unknown texture type")

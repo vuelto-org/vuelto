@@ -1,4 +1,4 @@
-//go:build windows || linux || darwin || freebsd || netbsd
+//go:build (windows || linux || darwin || freebsd || netbsd) && !x11 && !wayland
 
 /*
  * Copyright (C) 2026 vuelto-org
@@ -15,6 +15,7 @@
 package windowing
 
 import (
+	"image"
 	"runtime"
 
 	"vuelto.pp.ua/internal/window/glfw"
@@ -107,6 +108,11 @@ func (w *Window) SetTitle(title string) {
 	w.GlfwWindow.SetTitle(title)
 }
 
+func (w *Window) SetIcon(icon image.Image) {
+	width, height, pixels := iconPixels(icon)
+	w.GlfwWindow.SetIcon(width, height, pixels)
+}
+
 func (w *Window) SetSize(width, height int) {
 	w.GlfwWindow.SetSize(width, height)
 }
@@ -126,8 +132,15 @@ func (w *Window) HandleEvents() {
 	glfw.PollEvents()
 }
 
+// DispatchFirstFrameEvent is a no-op outside the browser.
+func DispatchFirstFrameEvent() {}
+
 func (w *Window) UpdateBuffers() {
 	w.GlfwWindow.SwapBuffers()
+}
+
+func (w *Window) ShouldClearAfterPresent() bool {
+	return true
 }
 
 func (w *Window) ContextCurrent() {

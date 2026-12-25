@@ -5,6 +5,7 @@ import (
 	"embed"
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -12,10 +13,11 @@ import (
 var embeddedFiles embed.FS
 
 func main() {
-	w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, true, false)
+	w, err := vuelto.NewWindow("Images Example - Vuelto", 800, 600, true, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w.SetIcon(exampleicon.Image())
 	ren := w.NewRenderer2D()
 
 	imageEmbedOne := vuelto.ImageEmbed{
@@ -33,14 +35,32 @@ func main() {
 		log.Fatalln(err)
 	}
 
-	imageTwo, err := ren.LoadImage(imageEmbedTwo, 0, 0, 1, 1, nil)
+	imageTwo, err := ren.LoadImage(imageEmbedTwo, 0, 0, 1, 1, &vuelto.ImageOptions{
+		Blur:     0.5,
+		Contrast: 3,
+		Sharpen:  1,
+		Invert:   true,
+	})
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	embeddedImage, err := ren.LoadImage(imageEmbedOne, -0.5, -0.5, 0.35, 0.35, nil)
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	embeddedGalaxy, err := ren.LoadImage(imageEmbedTwo, 0.5, -0.5, 0.35, 0.35, nil)
 	if err != nil {
 		log.Fatalln(err)
 	}
 
 	for !w.Close() {
+		ren.ClearColor([4]int{35, 40, 55, 255})
 		imageTwo.Draw()
 		imageOne.Draw()
+		embeddedImage.Draw()
+		embeddedGalaxy.Draw()
 		w.Refresh()
 	}
 }

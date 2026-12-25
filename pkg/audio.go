@@ -17,12 +17,18 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gopxl/beep/v2"
 	"github.com/gopxl/beep/v2/mp3"
 	"github.com/gopxl/beep/v2/speaker"
 	"github.com/gopxl/beep/v2/wav"
+)
+
+var (
+	audioSpeakerMu          sync.Mutex
+	audioSpeakerInitialized bool
 )
 
 type AudioPlayer struct {
@@ -63,16 +69,37 @@ func OpenAudioFile(filePath string) (*AudioPlayer, error) {
 		Streamer: streamer,
 		Format:   format,
 		File:     f,
-		Done:     make(chan bool),
+		Done:     make(chan bool, 1),
 	}, nil
 }
 
-// Starts playing the audio file.
-func (a *AudioPlayer) Start() {
-	speaker.Init(a.Format.SampleRate, a.Format.SampleRate.N(time.Second/10))
+// Starts playing the audio file from the beginning and returns errors from audio initialization or stream rewinding.
+func (a *AudioPlayer) Start() error {
+	audioSpeakerMu.Lock()
+	if !audioSpeakerInitialized {
+		if err := speaker.Init(a.Format.SampleRate, a.Format.SampleRate.N(time.Second/10)); err != nil {
+			audioSpeakerMu.Unlock()
+			return fmt.Errorf("failed to initialize audio output: %w", err)
+		}
+		audioSpeakerInitialized = true
+	}
+	audioSpeakerMu.Unlock()
+
+	if err := a.Streamer.Seek(0); err != nil {
+		return fmt.Errorf("failed to rewind audio stream: %w", err)
+	}
+	select {
+	case <-a.Done:
+	default:
+	}
+
 	speaker.Play(beep.Seq(a.Streamer, beep.Callback(func() {
-		a.Done <- true
+		select {
+		case a.Done <- true:
+		default:
+		}
 	})))
+	return nil
 }
 
 // Stops playing the audio file.

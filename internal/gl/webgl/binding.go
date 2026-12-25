@@ -188,6 +188,10 @@ func Uniform1f(location js.Value, x float32) {
 	gl.Call("uniform1f", location, x)
 }
 
+func Uniform1i(location js.Value, x int32) {
+	gl.Call("uniform1i", location, x)
+}
+
 func Uniform2f(location js.Value, x, y float32) {
 	gl.Call("uniform2f", location, x, y)
 }
@@ -318,8 +322,6 @@ func NewUint16ArrayFromInt32(input []int32) js.Value {
 
 func NewUint8Array(values []uint8) js.Value {
 	array := js.Global().Get("Uint8Array").New(len(values))
-	for i, v := range values {
-		array.SetIndex(i, v)
-	}
+	js.CopyBytesToJS(array, values)
 	return array
 }

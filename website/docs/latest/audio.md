@@ -14,12 +14,16 @@ You can now call the `Start()` and `Stop()` methods passing your audio player.
 
 ```go
 // play!
-myAudioFile.Start()
+if err := myAudioFile.Start(); err != nil {
+    log.Fatal(err)
+}
 
 // ...
 
 // stop.
 myAudioFile.Stop()
 ```
+
+`Start()` initializes the audio output once, rewinds the stream, and returns an error if playback cannot be initialized. Check the returned error so audio-device failures are not silent.
 
 If you don't need the audio anymore, you should `myAudioFile.Close()` to close the file.
