@@ -10,7 +10,7 @@ const demoTitles = {
   vectors: "Vectors",
   window: "Window",
 };
-const demoName = window.location.hash.slice(1);
+const demoName = new URLSearchParams(window.location.search).get("demo");
 const demoTitle = demoTitles[demoName];
 const wasmURL = demoTitle ? new URL(`${demoName}/main.wasm`, window.location.href) : null;
 

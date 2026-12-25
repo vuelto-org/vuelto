@@ -40,14 +40,14 @@ nav:
   - Demo:
       - 🏠 Demo: "demo/index.md"
       - 🧩 All:
-          - 📐 Shapes: "demo/runner.html#shapes"
-          - 🖼️ Images: "demo/runner.html#images"
-          - 🌐 Web: "demo/runner.html#web"
-          - 🔤 Fonts: "demo/runner.html#fonts"
-          - 🖱️ Events: "demo/runner.html#events"
-          - 🎨 Pixelmap: "demo/runner.html#pixelmap"
-          - ➗ Vectors: "demo/runner.html#vectors"
-          - 🪟 Window: "demo/runner.html#window"
+          - 📐 Shapes: "demo/runner.html?demo=shapes"
+          - 🖼️ Images: "demo/runner.html?demo=images"
+          - 🌐 Web: "demo/runner.html?demo=web"
+          - 🔤 Fonts: "demo/runner.html?demo=fonts"
+          - 🖱️ Events: "demo/runner.html?demo=events"
+          - 🎨 Pixelmap: "demo/runner.html?demo=pixelmap"
+          - ➗ Vectors: "demo/runner.html?demo=vectors"
+          - 🪟 Window: "demo/runner.html?demo=window"
 
   - Roadmap:
       - 📅 Upcoming: "roadmap/index.md"
