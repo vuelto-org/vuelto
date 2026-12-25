@@ -7,7 +7,7 @@ ifneq ($(filter $(HOST_GOOS),linux freebsd),)
 BACKEND_BUILDS = build-x11 build-wayland
 endif
 
-.PHONY: all ci build build-x11 build-wayland wasm demo-wasm tests examples format release upload
+.PHONY: all ci build build-x11 build-wayland wasm demo tests examples format release upload
 
 all: ci
 
@@ -19,7 +19,7 @@ build:
 wasm:
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm go build $(GO_BUILD_FLAGS) ./...
 
-demo-wasm:
+demo:
 	@set -eu; \
 	tmp_dir=$$(mktemp -d website/demo/.wasm.XXXXXX); \
 	trap 'rm -rf "$$tmp_dir"' EXIT; \

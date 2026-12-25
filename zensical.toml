@@ -1,0 +1,166 @@
+[project]
+site_name = "Vuelto"
+site_description = "A fast and lightweight game engine powered by Go and OpenGL. Easy, fast and lightweight!"
+site_url = "https://vuelto.pp.ua"
+site_author = "The Vuelto Team"
+copyright = "The Vuelto Team"
+
+repo_name = "vuelto-org/vuelto"
+repo_url = "https://github.com/vuelto-org/vuelto"
+
+docs_dir = "website"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    { "🚀 Quick start" = "get-started.md" },
+    { "🛠️ In-depth Installation" = "install.md" },
+  ] },
+  { "Docs" = [
+    { "🏠 Docs" = "docs/index.md" },
+    { "👤 User Docs" = [
+      { "🖥️ Windowing and Renderer" = "docs/latest/window-render.md" },
+      { "🔊 Audio" = "docs/latest/audio.md" },
+      { "🔥 Events" = "docs/latest/events.md" },
+      { "🖼️ Images" = "docs/latest/image.md" },
+      { "🎨 Drawing" = "docs/latest/draw.md" },
+      { "🔢 Vector Math" = "docs/latest/vectors.md" },
+    ] },
+    { "📱 Developer Docs" = [
+      { "💻 Dev Home" = "docs/developers/index.md" },
+      { "💍 3 Ring approach" = "docs/developers/rings.md" },
+      { "📋 Contribution Guidelines" = "docs/developers/contribution.md" },
+    ] },
+  ] },
+  { "Blog" = [
+    "blog/index.md",
+  ] },
+  { "Tutorials" = [
+    { "🎓 Tutorials" = "tutorials/index.md" },
+    { "🌱 Beginner" = [
+      { "🚀 Getting Started" = "tutorials/beginner/new-project.md" },
+      { "🎨 Rendering" = "tutorials/beginner/rendering.md" },
+    ] },
+  ] },
+  { "Demo" = [
+    { "🏠 Demo" = "demo/index.md" },
+    { "🧩 All" = [
+      { "📐 Shapes" = "demo/runner.html?demo=shapes" },
+      { "🖼️ Images" = "demo/runner.html?demo=images" },
+      { "🌐 Web" = "demo/runner.html?demo=web" },
+      { "🔤 Fonts" = "demo/runner.html?demo=fonts" },
+      { "🖱️ Events" = "demo/runner.html?demo=events" },
+      { "🎨 Pixelmap" = "demo/runner.html?demo=pixelmap" },
+      { "➗ Vectors" = "demo/runner.html?demo=vectors" },
+      { "🪟 Window" = "demo/runner.html?demo=window" },
+    ] },
+  ] },
+  { "Roadmap" = [
+    { "📅 Upcoming" = "roadmap/index.md" },
+    { "🛣️ V1" = "roadmap/v1.md" },
+    { "🛣️ V2" = "roadmap/v2.md" },
+  ] },
+  { "About" = [
+    { "🛈 About" = "about/index.md" },
+    { "🛡️ License" = "about/license.md" },
+    { "🤝 Code of Conduct" = "about/coc.md" },
+    { "👥 Contributing" = "about/contributing.md" },
+    { "🔒 Security" = "about/security.md" },
+    { "📝 Changelog" = "about/changelog.md" },
+  ] },
+]
+
+[project.theme]
+variant = "modern"
+custom_dir = "website/overrides"
+
+logo = "/logo/pfp-nobg.png"
+favicon = "logo/favicon.png"
+
+features = [
+  "navigation.path",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "toc.follow",
+  "navigation.expand",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "material/link"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "white"
+accent = "deep-orange"
+toggle.icon = "material/toggle-switch"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "black"
+accent = "indigo"
+toggle.icon = "material/toggle-switch-off"
+toggle.name = "Switch to system preference"
+
+[project.extra.version]
+provider = "mike"
+
+[project.plugins.blog]
+
+[project.plugins.redirects.redirect_maps]
+"discord.md" = "https://discord.gg/gZqdRXbbqg"
+"repo.md" = "https://github.com/vuelto-org/vuelto"
+"examples.md" = "demo/index.md"
+
+[project.markdown_extensions.abbr]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true
+
+[project.markdown_extensions.pymdownx.betterem]
+smart_enable = "all"
+
+[project.markdown_extensions.pymdownx.caret]
+[project.markdown_extensions.pymdownx.details]
+
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.keys]
+
+[project.markdown_extensions.pymdownx.magiclink]
+normalize_issue_symbols = true
+repo_url_shorthand = true
+user = "squidfunk"
+repo = "mkdocs-material"
+
+[project.markdown_extensions.pymdownx.mark]
+[project.markdown_extensions.pymdownx.smartsymbols]
+[project.markdown_extensions.pymdownx.snippets]
+[project.markdown_extensions.pymdownx.superfences]
+
+[project.markdown_extensions.pymdownx.emoji]
+emoji_index = "zensical.extensions.emoji.twemoji"
+emoji_generator = "zensical.extensions.emoji.to_svg"
+
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true
+
+[project.markdown_extensions.pymdownx.tilde]

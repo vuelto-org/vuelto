@@ -21,6 +21,10 @@ jobs:
         with:
           python-version: 3.x
       - run: pip install zensical
+      - name: Inject deploy time
+        run: |
+          DEPLOY_TIME="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          sed -i 's/^copyright = "\(.*\)"/copyright = "\1 · Last deployed: '"${DEPLOY_TIME}"'"/' zensical.toml
       - run: zensical build --clean
       - name: Deploy to gh-pages
         env:
