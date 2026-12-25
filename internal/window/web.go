@@ -44,6 +44,11 @@ type Window struct {
 
 	lastTime  time.Time
 	deltaTime float32
+
+	resizeCallbacks []func(*Window, int, int)
+	resizeHandler   js.Func
+	resizeObserver  js.Value
+	hasResizeHook   bool
 }
 
 var initialized bool
@@ -73,22 +78,98 @@ func InitWindow() (*Window, error) {
 	return w, nil
 }
 
+func (w *Window) isEmbeddedInContainer() bool {
+	parent := w.JSCanvas.Get("parentElement")
+	if parent.IsNull() || parent.IsUndefined() {
+		return false
+	}
+
+	document := js.Global().Get("document")
+	body := document.Get("body")
+	docEl := document.Get("documentElement")
+	return !parent.Equal(body) && !parent.Equal(docEl)
+}
+
+func (w *Window) containerSize() (int, int) {
+	if w.isEmbeddedInContainer() {
+		parent := w.JSCanvas.Get("parentElement")
+		width := parent.Get("clientWidth").Int()
+		height := parent.Get("clientHeight").Int()
+		if width > 0 && height > 0 {
+			return width, height
+		}
+	}
+
+	return web.Document.DocumentElement.ClientWidth(), web.Document.DocumentElement.ClientHeight()
+}
+
+func (w *Window) syncSizeToContainer(notify bool) {
+	newWidth, newHeight := w.containerSize()
+	if newWidth <= 0 || newHeight <= 0 {
+		return
+	}
+	if notify && newWidth == w.Width && newHeight == w.Height {
+		return
+	}
+
+	w.JSCanvas.Set("width", newWidth)
+	w.JSCanvas.Set("height", newHeight)
+	w.Width = newWidth
+	w.Height = newHeight
+
+	if notify {
+		gl.Viewport(0, 0, newWidth, newHeight)
+		for _, cb := range w.resizeCallbacks {
+			cb(w, newWidth, newHeight)
+		}
+	}
+}
+
+func (w *Window) startResizeTracking() {
+	if w.hasResizeHook {
+		return
+	}
+	w.hasResizeHook = true
+
+	w.resizeHandler = js.FuncOf(func(this js.Value, p []js.Value) any {
+		w.syncSizeToContainer(true)
+		return nil
+	})
+	js.Global().Get("window").Call("addEventListener", "resize", w.resizeHandler)
+
+	if w.isEmbeddedInContainer() {
+		observerCtor := js.Global().Get("ResizeObserver")
+		if !observerCtor.IsUndefined() && !observerCtor.IsNull() {
+			observer := observerCtor.New(w.resizeHandler)
+			observer.Call("observe", w.JSCanvas.Get("parentElement"))
+			w.resizeObserver = observer
+		}
+	}
+}
+
+func (w *Window) stopResizeTracking() {
+	if !w.hasResizeHook {
+		return
+	}
+	w.hasResizeHook = false
+
+	js.Global().Get("window").Call("removeEventListener", "resize", w.resizeHandler)
+	if !w.resizeObserver.IsUndefined() && !w.resizeObserver.IsNull() {
+		w.resizeObserver.Call("disconnect")
+		w.resizeObserver = js.Undefined()
+	}
+	w.resizeHandler.Release()
+}
+
 func (w *Window) Create() error {
-	web.Document.DocumentElement.Style.Set("overflow", "hidden")
-	web.Document.Body.Style.Set("overflow", "hidden")
+	if !w.isEmbeddedInContainer() {
+		web.Document.DocumentElement.Style.Set("overflow", "hidden")
+		web.Document.Body.Style.Set("overflow", "hidden")
+	}
 
 	if w.Resizable {
-		w.JSCanvas.Set("width", web.Document.DocumentElement.ClientWidth())
-		w.JSCanvas.Set("height", web.Document.DocumentElement.ClientHeight())
-
-		web.Window.AddEventListener("resize", func(this js.Value, p []js.Value) any {
-			w.JSCanvas.Set("width", web.Document.DocumentElement.ClientWidth())
-			w.JSCanvas.Set("height", web.Document.DocumentElement.ClientHeight())
-
-			w.Width = web.Document.DocumentElement.ClientWidth()
-			w.Height = web.Document.DocumentElement.ClientHeight()
-			return nil
-		})
+		w.syncSizeToContainer(false)
+		w.startResizeTracking()
 	} else {
 		w.JSCanvas.Set("width", w.Width)
 		w.JSCanvas.Set("height", w.Height)
@@ -102,18 +183,13 @@ func (w *Window) Create() error {
 }
 
 func (w *Window) ResizingCallback(inputFunc func(*Window, int, int)) {
-	web.Window.AddEventListener("resize", func(this js.Value, p []js.Value) any {
-		newWidth := web.Document.DocumentElement.ClientWidth()
-		newHeight := web.Document.DocumentElement.ClientHeight()
-
-		w.JSCanvas.Set("width", newWidth)
-		w.JSCanvas.Set("height", newHeight)
-
-		gl.Viewport(0, 0, newWidth, newHeight)
-
-		inputFunc(w, newWidth, newHeight)
-		return nil
-	})
+	if inputFunc == nil {
+		return
+	}
+	w.resizeCallbacks = append(w.resizeCallbacks, inputFunc)
+	if w.Resizable {
+		w.startResizeTracking()
+	}
 }
 
 // DispatchFirstFrameEvent notifies browser integrations that Vuelto presented its first frame.
@@ -130,17 +206,12 @@ func (w *Window) ShouldClearAfterPresent() bool {
 }
 
 func (w *Window) SetResizable(resizable bool) {
+	w.Resizable = resizable
 	if resizable {
-		w.JSCanvas.Set("width", web.Document.DocumentElement.ClientWidth())
-		w.JSCanvas.Set("height", web.Document.DocumentElement.ClientHeight())
-
-		web.Window.AddEventListener("resize", func(this js.Value, p []js.Value) any {
-			w.JSCanvas.Set("width", web.Document.DocumentElement.ClientWidth())
-			w.JSCanvas.Set("height", web.Document.DocumentElement.ClientHeight())
-			return nil
-		})
+		w.syncSizeToContainer(true)
+		w.startResizeTracking()
 	} else {
-		web.Window.RemoveEventListener("resize")
+		w.stopResizeTracking()
 		w.JSCanvas.Set("width", w.Width)
 		w.JSCanvas.Set("height", w.Height)
 	}
@@ -182,6 +253,8 @@ func (w *Window) SetIcon(icon image.Image) {
 }
 
 func (w *Window) SetSize(width, height int) {
+	w.Width = width
+	w.Height = height
 	w.JSCanvas.Set("width", width)
 	w.JSCanvas.Set("height", height)
 }
@@ -198,7 +271,9 @@ func (w *Window) ContextCurrent() {}
 
 func (w *Window) UnsetContext() {}
 
-func (w *Window) Destroy() {}
+func (w *Window) Destroy() {
+	w.stopResizeTracking()
+}
 
 func (w *Window) HandleEvents() {
 	now := time.Now()

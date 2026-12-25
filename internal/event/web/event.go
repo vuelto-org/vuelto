@@ -81,8 +81,24 @@ func Init(window *windowing.Window) *Event {
 	webapi.Document.AddEventListener("mousemove", func(this js.Value, p []js.Value) any {
 		event := p[0]
 
-		mouseCords[0] = float32(event.Get("clientX").Float())
-		mouseCords[1] = float32(event.Get("clientY").Float())
+		x := event.Get("clientX").Float()
+		y := event.Get("clientY").Float()
+
+		if window != nil && !window.JSCanvas.IsNull() && !window.JSCanvas.JSCanvas.IsUndefined() {
+			rect := window.JSCanvas.JSCanvas.Call("getBoundingClientRect")
+			x -= rect.Get("left").Float()
+			y -= rect.Get("top").Float()
+
+			if rectW := rect.Get("width").Float(); rectW > 0 {
+				x *= window.JSCanvas.Get("width").Float() / rectW
+			}
+			if rectH := rect.Get("height").Float(); rectH > 0 {
+				y *= window.JSCanvas.Get("height").Float() / rectH
+			}
+		}
+
+		mouseCords[0] = float32(x)
+		mouseCords[1] = float32(y)
 
 		return nil
 	})
