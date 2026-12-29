@@ -1,6 +1,55 @@
 <!-- markdownlint-disable md024 -->
 # Vuelto Changelog
 
+## Vuelto 2.0.0 (Unreleased, all the changes to far)
+
+### Breaking changes
+
+- Moved UI/font rendering out of `pkg` into a new `ui` package (`UIRenderer` and `Window.NewUIRenderer()` were removed; fonts are now created through `ui.NewUIContext(...)` and `Context.NewElement(...)` with `ui.Label`, `ui.Coordinates`, and anchors).
+- `AudioPlayer.Start()` now returns an `error` to report speaker initialization and stream rewind failures.
+
+### Additions
+
+- Added native PureGo X11 windowing, GLX, and event backend behind the `x11` build tag (Linux, FreeBSD, NetBSD).
+- Added native PureGo Wayland windowing, EGL/XKB, and event backend behind the `wayland` build tag (Linux, FreeBSD, NetBSD).
+- Added `Window.SetIcon(image.Image)` across GLFW, X11 (`_NET_WM_ICON`), Wayland (`xdg_toplevel_icon_v1`), and Web (PNG data-URL favicon).
+- Added `Window.OnFirstFrame(func(*Window))` and the one-time browser `vuelto:first-frame` `CustomEvent` dispatched after the first presented frame.
+- Added the initial `ui` package with `Context`, `Element`, `Label`, `FontPath`/`FontEmbed`/`FontHTTP`, and layout anchors (`AnchorNone`, `AnchorLeftTop`, `AnchorRightTop`, `AnchorLeftBottom`, `AnchorRightBottom`).
+- Added new runnable examples (`audio`, `events`, `pixelmap`, `vectors`, `window`), expanded existing examples, and added shared example icon assets.
+- Added rebuilt `tests/rundown` and `tests/backend` tests plus `internal/window/icon_test.go`.
+- Added `makefile` targets for `ci`, `build`, `wasm`, `demo`, `build-x11`, `build-wayland`, and `format`.
+- Added loading screens and a unified responsive runner (`website/demo/runner.html`, `demo.css`, `demo.js`) for the web demos.
+
+### Changes
+
+- Made `NewVector2D` and `NewVector3D` generic over numeric types via the new `Number` constraint (`~int | ~int32 | ~int64 | ~float32 | ~float64`).
+- Removed `internal/trita` and replaced reflection-based type checks with standard Go type switches in `pkg` and `internal/gl`.
+- Restructured `internal/event` into backend subpackages (`glfw`, `web`, `x11`, `wayland`).
+- Migrated documentation from MkDocs (`mkdocs.yml`) to Zensical (`zensical.toml`), added a UTC deploy timestamp in `.github/workflows/deploy.yml`, and updated `shell.nix` with X11, Wayland, and Zensical dependencies.
+- Reworked `.github/workflows/builds.yml` for CGO-disabled builds, WebAssembly builds, Linux/FreeBSD cross-builds, tagged X11/Wayland builds, and FreeBSD VM builds, and bumped GitHub Actions versions across workflows.
+- Replaced `website/docs/developers/framerate.md` with `frametime.md`, added `ui.md`, updated roadmap and window docs, and rebuilt web demo `.wasm` files.
+- Updated dependencies: `golang.org/x/image` (`0.48.0` -> `0.49.0`), `golang.org/x/sys` (`0.50.0` -> `0.51.0`), and `golang.org/x/text` (`0.44.0` -> `0.45.0`).
+- Removed the legacy test files (`tests/backend/test.go`, `tests/backend2`, `tests/fps`, `tests/rundown/test.go`) to replace them with the new test suites.
+
+### Fixes
+
+- Fixed frame pacing, delta time tracking, and multi-window framerate warnings (paced once by the primary window, rate-limited to every 5 seconds, and ignoring non-positive `SetFPS` values).
+- Fixed multiple WebGL and web backend bugs:
+  - Added `Location.SetBool` / `Uniform1i` and updated `useTexture` uniforms to use integer booleans instead of floats.
+  - Cleared the framebuffer in `ClearColor` and skipped clearing after present on WebGL so frames remain intact until browser compositing.
+  - Removed the unsupported `gl.TEXTURE_2D` enable call in `NewWindow`.
+  - Fixed `Texture.Configure` type switches to match `*image.Image` and `*font.Font`.
+  - Used `js.CopyBytesToJS` in `webgl.NewUint8Array`.
+  - Removed duplicate FPS sleeping from `internal/window/web.go`.
+  - Fixed embedded container sizing, `ResizeObserver`-based resize tracking (with cleanup in `Destroy`), and canvas-relative mouse coordinates for web demos.
+- Fixed `Pixelmap` quad vertices and reused its GPU texture and buffers across `Draw()` calls instead of recreating them every frame.
+- Fixed `AudioPlayer` speaker initialization and replay handling (mutex-guarded one-time init, stream rewind on `Start()`, and buffered non-blocking `Done` channel).
+- Fixed inverted `options.Invert` check in `LoadImage`.
+- Fixed font texture bounds and baseline positioning in `internal/font/font_go.go` and `internal/font/font_web.go`.
+- Fixed `ui.Context.NewElement` ignoring errors returned by `loadFont()`.
+- Fixed missing `FontPath` handling in `ui/font.go`.
+- Fixed web-incompatible asset paths in `examples/fonts` and `examples/images`, and added missing `ClearColor` in `examples/images`.
+
 ## Vuelto 1.3.0 (04/12/2026)
 
 ### Breaking changes

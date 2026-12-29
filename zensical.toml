@@ -24,6 +24,7 @@ nav = [
       { "🔥 Events" = "docs/latest/events.md" },
       { "🖼️ Images" = "docs/latest/image.md" },
       { "🎨 Drawing" = "docs/latest/draw.md" },
+      { "🎨 Pixelmap" = "docs/latest/pixelmap.md" },
       { "🔢 Vector Math" = "docs/latest/vectors.md" },
     ] },
     { "📱 Developer Docs" = [

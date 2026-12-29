@@ -17,15 +17,18 @@ type Vector2D struct {
 
 Events include detecting keyboard keys, so here's the names Vuelto uses for identifying keys when asked.
 
-```json
-{
-    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", // letters
-    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", // letters
-    "Up", "Down", "Left", "Right", // arrows
-    "Num0", "Num1", "Num2", "Num3", "Num4", "Num5", "Num6", "Num7", "Num8", "Num9", // numeric pad
-    "Space", "Enter", "Escape", "Tab", "Shift", "Control", "Alt", // command keys
-    "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", // function keys
-}
+```go
+// letters
+"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+"N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+// arrows
+"Up", "Down", "Left", "Right",
+// numeric pad
+"Num0", "Num1", "Num2", "Num3", "Num4", "Num5", "Num6", "Num7", "Num8", "Num9",
+// command keys
+"Space", "Enter", "Escape", "Tab", "Shift", "Control", "Alt",
+// function keys
+"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
 ```
 
 All of these keys are stored in a map:
