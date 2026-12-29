@@ -42,7 +42,9 @@ func main() {
 		ren1.ClearColor([4]int{100, 100, 100, 255})
 		ren2.ClearColor([4]int{100, 100, 100, 255})
 
-		ren1.DrawRect(-0.7, 0.7, 0.7, 0.7, [4]int{10, 145, 245, 255})
+		if err := ren1.DrawRect(-0.7, 0.7, 0.7, 0.7, [4]int{10, 145, 245, 255}); err != nil {
+			log.Fatal(err)
+		}
 
 		image.Draw()
 		image1.Draw()

@@ -65,7 +65,9 @@ func main() {
 
 	for !w.Close() {
 		ren.ClearColor([4]int{100, 100, 100, 255})
-		ren.DrawLine(-0.9, -0.9, 0.9, -0.9, [4]int{10, 145, 245, 255})
+		if err := ren.DrawLine(-0.9, -0.9, 0.9, -0.9, [4]int{10, 145, 245, 255}); err != nil {
+			log.Fatal(err)
+		}
 
 		rect.Draw()
 		rect2.Draw()
