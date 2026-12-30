@@ -12,8 +12,51 @@
 
 package vuelto
 
+import (
+	"fmt"
+
+	"vuelto.pp.ua/internal/gl"
+	"vuelto.pp.ua/internal/gl/ushaders"
+)
+
 type Renderer2D struct {
 	Window *Window
+}
+
+// compileProgram compiles and links the default vertex/fragment shader pair.
+// The returned program is ready to use; callers own it and must delete it.
+func compileProgram(label string) (*gl.Program, error) {
+	vertexShader, err := gl.NewShader(gl.VertexShader{
+		WebShader:     ushaders.WebVShader,
+		DesktopShader: ushaders.DesktopVShader,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("create vertex shader for %s: %w", label, err)
+	}
+	defer vertexShader.Delete()
+
+	fragmentShader, err := gl.NewShader(gl.FragmentShader{
+		WebShader:     ushaders.WebFShader,
+		DesktopShader: ushaders.DesktopFShader,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("create fragment shader for %s: %w", label, err)
+	}
+	defer fragmentShader.Delete()
+
+	if err := vertexShader.Compile(); err != nil {
+		return nil, fmt.Errorf("compile vertex shader for %s: %w", label, err)
+	}
+	if err := fragmentShader.Compile(); err != nil {
+		return nil, fmt.Errorf("compile fragment shader for %s: %w", label, err)
+	}
+
+	program := gl.NewProgram(*vertexShader, *fragmentShader)
+	if err := program.Link(); err != nil {
+		return nil, fmt.Errorf("link shader program for %s: %w", label, err)
+	}
+
+	return program, nil
 }
 
 // Creates a new renderer thats connected to the window.

@@ -17,14 +17,15 @@ package image
 import (
 	"bytes"
 	"embed"
+	"fmt"
 	"image"
 	"image/color"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
-	"log"
 	"net/http"
 	"os"
+	"strings"
 	"syscall/js"
 
 	"vuelto.pp.ua/internal/gl/webgl"
@@ -38,50 +39,49 @@ type Image struct {
 	Height  int
 }
 
-func Load(imagePath string) *Image {
+func Load(imagePath string) (*Image, error) {
 	if os.Getenv("VUELTO_DISABLE_BUILD_ERRORS") == "" {
-		panic("Load() is not supported in web assembly")
-	} else {
-		return &Image{}
+		return nil, fmt.Errorf("Load() is not supported in web assembly")
 	}
+	return &Image{}, nil
 }
 
-func LoadAsEmbed(fs embed.FS, imagePath string) *Image {
+func LoadAsEmbed(fs embed.FS, imagePath string) (*Image, error) {
 	imgFile, err := fs.ReadFile(imagePath)
 	if err != nil {
-		log.Fatalf("failed to read embedded image '%s': %v", imagePath, err)
+		return nil, fmt.Errorf("read embedded image %q: %w", imagePath, err)
 	}
 
 	return LoadImage(imgFile, imagePath)
 }
 
-func LoadAsHTTP(imageUrl string) *Image {
-	if !(len(imageUrl) > 4 && (imageUrl[:7] == "http://" || imageUrl[:8] == "https://")) {
-		panic("Load() only supports HTTP and HTTPS paths in web assembly")
+func LoadAsHTTP(imageUrl string) (*Image, error) {
+	if !strings.HasPrefix(imageUrl, "http://") && !strings.HasPrefix(imageUrl, "https://") {
+		return nil, fmt.Errorf("load image %q: only http:// and https:// URLs are supported", imageUrl)
 	}
 
 	resp, err := http.Get(imageUrl)
 	if err != nil {
-		log.Fatalf("failed to fetch image '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("fetch image %q: %w", imageUrl, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Fatalf("failed to fetch image '%s': status code %d", imageUrl, resp.StatusCode)
+		return nil, fmt.Errorf("fetch image %q: unexpected status %s", imageUrl, resp.Status)
 	}
 
 	imgData, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Fatalf("failed to read image data from '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("read image %q: %w", imageUrl, err)
 	}
 
 	return LoadImage(imgData, imageUrl)
 }
 
-func LoadImage(imgData []byte, imageUrl string) *Image {
+func LoadImage(imgData []byte, imageUrl string) (*Image, error) {
 	img, _, err := image.Decode(bytes.NewReader(imgData))
 	if err != nil {
-		log.Fatalf("failed to decode image '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("decode image %q: %w", imageUrl, err)
 	}
 
 	rgbaImg, ok := img.(*image.RGBA)

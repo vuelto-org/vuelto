@@ -44,7 +44,7 @@ type AudioPlayer struct {
 func OpenAudioFile(filePath string) (*AudioPlayer, error) {
 	f, err := os.Open(filePath)
 	if err != nil {
-		return nil, fmt.Errorf("Error opening audio file: %s", filePath)
+		return nil, fmt.Errorf("open audio file %q: %w", filePath, err)
 	}
 
 	var streamer beep.StreamSeekCloser
@@ -57,12 +57,12 @@ func OpenAudioFile(filePath string) (*AudioPlayer, error) {
 		streamer, format, err = mp3.Decode(f)
 	default:
 		f.Close()
-		return nil, fmt.Errorf("Unsupported audio format: %s", filepath.Ext(filePath))
+		return nil, fmt.Errorf("open audio file %q: unsupported format %q (supported: .wav, .mp3)", filePath, filepath.Ext(filePath))
 	}
 
 	if err != nil {
 		f.Close()
-		return nil, fmt.Errorf("Error decoding audio file: %s", filePath)
+		return nil, fmt.Errorf("decode audio file %q: %w", filePath, err)
 	}
 
 	return &AudioPlayer{

@@ -16,7 +16,6 @@ import (
 	"fmt"
 
 	"vuelto.pp.ua/internal/gl"
-	"vuelto.pp.ua/internal/gl/ushaders"
 )
 
 type Line struct {
@@ -45,35 +44,20 @@ type Rect struct {
 // Loads a new line and returns a Line struct. Can be later drawn using Draw() method
 func (r *Renderer2D) NewLine(x1, y1, x2, y2 float32, color [4]int) (*Line, error) {
 	r.Window.SetCurrent()
+	defer r.Window.UnsetCurrent()
 
-	vertexShader, err := gl.NewShader(gl.VertexShader{
-		WebShader:     ushaders.WebVShader,
-		DesktopShader: ushaders.DesktopVShader,
-	})
-
+	program, err := compileProgram("line")
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new VertexShader used for line\n %s", err)
+		return nil, err
 	}
-
-	fragmentShader, err := gl.NewShader(gl.FragmentShader{
-		WebShader:     ushaders.WebFShader,
-		DesktopShader: ushaders.DesktopFShader,
-	})
-
-	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new FragmentShader used for line\n %s", err)
-	}
-
-	vertexShader.Compile()
-	defer vertexShader.Delete()
-
-	fragmentShader.Compile()
-	defer fragmentShader.Delete()
-
-	program := gl.NewProgram(*vertexShader, *fragmentShader)
-	program.Link()
-
 	program.Use()
+
+	cleanup := true
+	defer func() {
+		if cleanup {
+			program.Delete()
+		}
+	}()
 
 	vertices := []float32{
 		x1, y1, 0.0,
@@ -81,33 +65,36 @@ func (r *Renderer2D) NewLine(x1, y1, x2, y2 float32, color [4]int) (*Line, error
 	}
 
 	location, err := program.UniformLocation("uniformColor")
-	location.Set(
+	if err != nil {
+		return nil, fmt.Errorf("create line: find uniformColor location: %w", err)
+	}
+	if err := location.Set(
 		float32(color[0])/255,
 		float32(color[1])/255,
 		float32(color[2])/255,
 		float32(color[3])/255,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("Failed to find uniformColor location for line\n %s", err)
+	); err != nil {
+		return nil, fmt.Errorf("create line: set uniformColor: %w", err)
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(0)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find useTexture location for line\n %s", err)
+		return nil, fmt.Errorf("create line: find useTexture location: %w", err)
 	}
+	location.SetBool(false)
 
 	indices := []uint16{
 		0, 1,
 	}
 
 	buffer := gl.GenBuffers(vertices, indices)
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		return nil, fmt.Errorf("create line: bind buffers: %w", err)
+	}
 
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
-
-	r.Window.UnsetCurrent()
+	cleanup = false
 
 	return &Line{
 		Renderer: r,
@@ -124,35 +111,20 @@ func (r *Renderer2D) NewLine(x1, y1, x2, y2 float32, color [4]int) (*Line, error
 // Loads a new rect and returns a Rect struct. Can be later drawn using Draw() method
 func (r *Renderer2D) NewRect(x, y, width, height float32, color [4]int) (*Rect, error) {
 	r.Window.SetCurrent()
+	defer r.Window.UnsetCurrent()
 
-	vertexShader, err := gl.NewShader(gl.VertexShader{
-		WebShader:     ushaders.WebVShader,
-		DesktopShader: ushaders.DesktopVShader,
-	})
-
+	program, err := compileProgram("rect")
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new VertexShader used for rect\n %s", err)
+		return nil, err
 	}
-
-	fragmentShader, err := gl.NewShader(gl.FragmentShader{
-		WebShader:     ushaders.WebFShader,
-		DesktopShader: ushaders.DesktopFShader,
-	})
-
-	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new FragmentShader used for rect\n %s", err)
-	}
-
-	vertexShader.Compile()
-	defer vertexShader.Delete()
-
-	fragmentShader.Compile()
-	defer fragmentShader.Delete()
-
-	program := gl.NewProgram(*vertexShader, *fragmentShader)
-	program.Link()
-
 	program.Use()
+
+	cleanup := true
+	defer func() {
+		if cleanup {
+			program.Delete()
+		}
+	}()
 
 	vertices := []float32{
 		x, y, 0.0,
@@ -162,21 +134,23 @@ func (r *Renderer2D) NewRect(x, y, width, height float32, color [4]int) (*Rect, 
 	}
 
 	location, err := program.UniformLocation("uniformColor")
-	location.Set(
+	if err != nil {
+		return nil, fmt.Errorf("create rect: find uniformColor location: %w", err)
+	}
+	if err := location.Set(
 		float32(color[0])/255,
 		float32(color[1])/255,
 		float32(color[2])/255,
 		float32(color[3])/255,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("Failed to find uniformColor location used for rect\n %s", err)
+	); err != nil {
+		return nil, fmt.Errorf("create rect: set uniformColor: %w", err)
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.Set(0)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find useTexture location used for rect\n %s", err)
+		return nil, fmt.Errorf("create rect: find useTexture location: %w", err)
 	}
+	location.SetBool(false)
 
 	indices := []uint16{
 		0, 1, 3,
@@ -184,12 +158,13 @@ func (r *Renderer2D) NewRect(x, y, width, height float32, color [4]int) (*Rect, 
 	}
 
 	buffer := gl.GenBuffers(vertices, indices)
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		return nil, fmt.Errorf("create rect: bind buffers: %w", err)
+	}
 
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
-
-	r.Window.UnsetCurrent()
+	cleanup = false
 
 	return &Rect{
 		Renderer: r,

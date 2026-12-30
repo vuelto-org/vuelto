@@ -14,11 +14,9 @@ package vuelto
 
 import (
 	"embed"
-	"errors"
 	"fmt"
 
 	"vuelto.pp.ua/internal/gl"
-	"vuelto.pp.ua/internal/gl/ushaders"
 	"vuelto.pp.ua/internal/image"
 	"vuelto.pp.ua/internal/image/processing"
 )
@@ -55,36 +53,38 @@ var ImageArray []uint32
 
 // Loads a new image and returns a Image struct. Can be later drawn using the Draw() method
 func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, options *ImageOptions) (*Image, error) {
+	// Resolve and load the source image first so we fail before touching GL state.
+	var file *image.Image
+	var err error
+	switch userImage := imageFile.(type) {
+	case string:
+		file, err = image.Load(userImage)
+	case ImageEmbed:
+		file, err = image.LoadAsEmbed(userImage.Filesystem, userImage.Image)
+	case ImageHTTP:
+		file, err = image.LoadAsHTTP(userImage.Url)
+	default:
+		return nil, fmt.Errorf("load image: unsupported source type %T (expected string, ImageEmbed or ImageHTTP)", imageFile)
+	}
+	if err != nil {
+		return nil, err
+	}
+
 	r.Window.SetCurrent()
+	defer r.Window.UnsetCurrent()
 
-	vertexShader, err := gl.NewShader(gl.VertexShader{
-		WebShader:     ushaders.WebVShader,
-		DesktopShader: ushaders.DesktopVShader,
-	})
-
+	program, err := compileProgram("image")
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new VertexShader used for image\n %s", err)
+		return nil, err
 	}
-
-	fragmentShader, err := gl.NewShader(gl.FragmentShader{
-		WebShader:     ushaders.WebFShader,
-		DesktopShader: ushaders.DesktopFShader,
-	})
-
-	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new FragmentShader used for image\n %s", err)
-	}
-
-	vertexShader.Compile()
-	defer vertexShader.Delete()
-
-	fragmentShader.Compile()
-	defer fragmentShader.Delete()
-
-	program := gl.NewProgram(*vertexShader, *fragmentShader)
-	program.Link()
-
 	program.Use()
+
+	cleanup := true
+	defer func() {
+		if cleanup {
+			program.Delete()
+		}
+	}()
 
 	vertices := []float32{
 		x, y, 0.0, 0.0, 0.0,
@@ -94,37 +94,30 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	}
 
 	location, err := program.UniformLocation("uniformColor")
-	location.Set(0, 0, 0, 1.0)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find uniformColor location used for image\n %s", err)
+		return nil, fmt.Errorf("load image: find uniformColor location: %w", err)
 	}
+	location.Set(0, 0, 0, 1.0)
 
 	location, err = program.UniformLocation("useTexture")
-	location.SetBool(true)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find useTexture location used for image\n %s", err)
+		return nil, fmt.Errorf("load image: find useTexture location: %w", err)
 	}
+	location.SetBool(true)
 
 	indices := []uint16{
 		0, 1, 3,
 		1, 2, 3,
 	}
 
-	var file *image.Image
-	switch userImage := imageFile.(type) {
-	case string:
-		file = image.Load(userImage)
-	case ImageEmbed:
-		file = image.LoadAsEmbed(userImage.Filesystem, userImage.Image)
-	case ImageHTTP:
-		file = image.LoadAsHTTP(userImage.Url)
-	default:
-		return nil, errors.New("Failed to detect image type")
+	if options != nil && file.RGBA == nil {
+		return nil, fmt.Errorf("load image: image processing requires a decoded RGBA image")
 	}
 
 	texture := gl.GenTexture()
 	texture.Bind()
 
+	var cfgErr error
 	if options != nil {
 		img := file.RGBA
 
@@ -141,20 +134,25 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 			img = processing.Invert(img)
 		}
 
-		texture.Configure(image.LoadRGBA(img), gl.NEAREST)
+		cfgErr = texture.Configure(image.LoadRGBA(img), gl.NEAREST)
 	} else {
-		texture.Configure(file, gl.NEAREST)
+		cfgErr = texture.Configure(file, gl.NEAREST)
+	}
+	texture.UnBind()
+	if cfgErr != nil {
+		texture.Delete()
+		return nil, fmt.Errorf("load image: configure texture: %w", cfgErr)
 	}
 
-	texture.UnBind()
-
 	buffer := gl.GenBuffers(vertices, indices)
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		texture.Delete()
+		return nil, fmt.Errorf("load image: bind buffers: %w", err)
+	}
 
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
-
-	r.Window.UnsetCurrent()
+	cleanup = false
 
 	return &Image{
 		Pos:    NewVector2D(x, y),

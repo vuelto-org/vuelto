@@ -51,9 +51,8 @@ func frameBufferSizeCallback(window *windowing.Window, newWidth, newHeight int) 
 func NewWindow(title string, width, height int, resizable bool, transparent bool) (*Window, error) {
 	window, err := windowing.InitWindow()
 	if err != nil {
-		return nil, fmt.Errorf("Failed to init the window module\n %s", err)
+		return nil, fmt.Errorf("init window module: %w", err)
 	}
-	defer window.Close()
 
 	window.GlfwGLMajor = 3
 	window.GlfwGLMinor = 3
@@ -65,9 +64,8 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 	window.Resizable = resizable
 	window.Transparency = transparent
 
-	err = window.Create()
-	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new window\n %s", err)
+	if err := window.Create(); err != nil {
+		return nil, fmt.Errorf("create window: %w", err)
 	}
 
 	window.ResizingCallback(frameBufferSizeCallback)
@@ -76,9 +74,9 @@ func NewWindow(title string, width, height int, resizable bool, transparent bool
 
 	events := event.Init(window)
 
-	err = gl.Init()
-	if err != nil {
-		return nil, fmt.Errorf("Failed to init the GL module\n %s", err)
+	if err := gl.Init(); err != nil {
+		window.Destroy()
+		return nil, fmt.Errorf("init GL: %w", err)
 	}
 
 	gl.Enable(gl.BLEND)

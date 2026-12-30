@@ -16,7 +16,6 @@ import (
 	"fmt"
 
 	"vuelto.pp.ua/internal/gl"
-	"vuelto.pp.ua/internal/gl/ushaders"
 	"vuelto.pp.ua/internal/image"
 )
 
@@ -37,34 +36,20 @@ type Pixelmap struct {
 // Loads a new pixelmap and returns a Pixelmap struct. Can be later drawn using Draw() method
 func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	r.Window.SetCurrent()
+	defer r.Window.UnsetCurrent()
 
-	vertexShader, err := gl.NewShader(gl.VertexShader{
-		WebShader:     ushaders.WebVShader,
-		DesktopShader: ushaders.DesktopVShader,
-	})
-
+	program, err := compileProgram("pixelmap")
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new VertexShader for PixelMap\n %s", err)
+		return nil, err
 	}
-
-	fragmentShader, err := gl.NewShader(gl.FragmentShader{
-		WebShader:     ushaders.WebFShader,
-		DesktopShader: ushaders.DesktopFShader,
-	})
-
-	if err != nil {
-		return nil, fmt.Errorf("Failed to create a new FragmentShader for PixelMap\n %s", err)
-	}
-
-	vertexShader.Compile()
-	defer vertexShader.Delete()
-
-	fragmentShader.Compile()
-	defer fragmentShader.Delete()
-
-	program := gl.NewProgram(*vertexShader, *fragmentShader)
-	program.Link()
 	program.Use()
+
+	cleanup := true
+	defer func() {
+		if cleanup {
+			program.Delete()
+		}
+	}()
 
 	vertices := []float32{
 		-1, 1, 0.0, 0.0, 0.0,
@@ -74,16 +59,16 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	}
 
 	location, err := program.UniformLocation("uniformColor")
-	location.Set(0, 0, 0, 1.0)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find uniformColor location for PixelMap\n %s", err)
+		return nil, fmt.Errorf("create pixelmap: find uniformColor location: %w", err)
 	}
+	location.Set(0, 0, 0, 1.0)
 
 	location, err = program.UniformLocation("useTexture")
-	location.SetBool(true)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to find useTexture location for PixelMap\n %s", err)
+		return nil, fmt.Errorf("create pixelmap: find useTexture location: %w", err)
 	}
+	location.SetBool(true)
 
 	indices := []uint16{
 		0, 1, 3,
@@ -94,22 +79,21 @@ func (r *Renderer2D) NewPixelmap() (*Pixelmap, error) {
 	texture.Bind()
 	if err := texture.Configure(image.LoadPixelmap(nil, r.Window.Width, r.Window.Height), gl.NEAREST); err != nil {
 		texture.UnBind()
-		r.Window.UnsetCurrent()
-		return nil, fmt.Errorf("Failed to configure Pixelmap texture\n %s", err)
+		texture.Delete()
+		return nil, fmt.Errorf("create pixelmap: configure texture: %w", err)
 	}
 	texture.UnBind()
 
 	buffer := gl.GenBuffers(vertices, indices)
 	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
-		r.Window.UnsetCurrent()
-		return nil, fmt.Errorf("Failed to bind Pixelmap buffers\n %s", err)
+		texture.Delete()
+		return nil, fmt.Errorf("create pixelmap: bind buffers: %w", err)
 	}
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
 	buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
 	program.UnUse()
-
-	r.Window.UnsetCurrent()
+	cleanup = false
 
 	return &Pixelmap{
 		Renderer: r,
