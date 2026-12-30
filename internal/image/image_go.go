@@ -119,7 +119,11 @@ func LoadImage(imgData []byte, imageUrl string) (*Image, error) {
 	}, nil
 }
 
-func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
+func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) (*Image, error) {
+	if width <= 0 || height <= 0 {
+		return nil, fmt.Errorf("build pixelmap texture: invalid dimensions %dx%d", width, height)
+	}
+
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 
 	for x, col := range pixels {
@@ -136,7 +140,7 @@ func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
 		Texture: img.Pix,
 		Width:   img.Rect.Size().X,
 		Height:  img.Rect.Size().Y,
-	}
+	}, nil
 }
 
 func LoadRGBA(img *image.RGBA) *Image {

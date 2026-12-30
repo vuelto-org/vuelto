@@ -69,13 +69,25 @@ func main() {
 			log.Fatal(err)
 		}
 
-		rect.Draw()
-		rect2.Draw()
-		line.Draw()
+		if err := rect.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := rect2.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := line.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 
-		imageOne.Draw()
-		imageTwo.Draw()
-		imageThree.Draw()
+		if err := imageOne.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := imageTwo.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := imageThree.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 		w.Refresh()
 	}
 }

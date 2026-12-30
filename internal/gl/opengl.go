@@ -83,7 +83,7 @@ func NewShader(shaderType any) (*Shader, error) {
 			DesktopShader: userShader.DesktopShader,
 		}, nil
 	default:
-		return nil, errors.New("Failed to detect the shader type")
+		return nil, fmt.Errorf("detect shader type: unsupported shader type %T", shaderType)
 	}
 }
 
@@ -96,7 +96,7 @@ func (s *Shader) Compile() error {
 	case FragmentShader:
 		shaderType = gl.FRAGMENT_SHADER
 	default:
-		return errors.New("Failed to detect the type of shader")
+		return fmt.Errorf("detect shader type: unsupported shader type %T", s.Type)
 	}
 
 	shader := gl.CreateShader(shaderType)
@@ -114,7 +114,7 @@ func (s *Shader) Compile() error {
 		log := strings.Repeat("\x00", int(logLength+1))
 		gl.GetShaderInfoLog(shader, logLength, nil, gl.Str(log))
 
-		return fmt.Errorf("Failed to compile shader: %s", log)
+		return fmt.Errorf("compile shader: %s", strings.TrimRight(log, "\x00\r\n "))
 	}
 
 	s.Type = shader
@@ -139,11 +139,11 @@ func (p *Program) Link() error {
 
 	vertexShader, ok := p.VertexShader.Type.(uint32)
 	if !ok {
-		return errors.New("The provided shader of type VertexShader is not compiled")
+		return errors.New("link program: vertex shader is not compiled")
 	}
 	fragmentShader, ok := p.FragmentShader.Type.(uint32)
 	if !ok {
-		return errors.New("The provided shader of type FragmentShader is not compiled")
+		return errors.New("link program: fragment shader is not compiled")
 	}
 
 	gl.AttachShader(program, vertexShader)
@@ -158,7 +158,7 @@ func (p *Program) Link() error {
 
 		logg := make([]byte, logLength)
 		gl.GetProgramInfoLog(program, logLength, nil, &logg[0])
-		return fmt.Errorf("Program linking failed: %s", string(logg))
+		return fmt.Errorf("link program: %s", strings.TrimRight(string(logg), "\x00\r\n "))
 	}
 
 	p.Program = program
@@ -180,7 +180,7 @@ func (p *Program) Delete() {
 func (p *Program) UniformLocation(location string) (*Location, error) {
 	loc := gl.GetUniformLocation(p.Program, gl.Str(location+"\x00"))
 	if loc == -1 {
-		return nil, fmt.Errorf("Uniform not found: %s", location)
+		return nil, fmt.Errorf("uniform %q not found", location)
 	}
 	return &Location{UniformLocation: loc}, nil
 }
@@ -204,7 +204,7 @@ func (l *Location) Set(arg ...float32) error {
 	case 4:
 		gl.Uniform4f(l.UniformLocation, arg[0], arg[1], arg[2], arg[3])
 	default:
-		return errors.New("Unsupported uniform length")
+		return fmt.Errorf("unsupported uniform length %d", len(arg))
 	}
 	return nil
 }
@@ -234,7 +234,7 @@ func (b *Buffer) Bind(args ...*Arguments) error {
 		case EBO:
 			gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("bind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -250,7 +250,7 @@ func (b *Buffer) UnBind(args ...*Arguments) error {
 		case EBO:
 			gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, 0)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("unbind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -276,7 +276,7 @@ func (b *Buffer) Delete(args ...*Arguments) error {
 		case EBO:
 			gl.DeleteBuffers(1, &b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("delete buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -303,7 +303,7 @@ func (t *Texture) Configure(inputImage any, filter *Arguments) error {
 	case *font.Font:
 		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(outputImage.Widthbound), int32(outputImage.Heightbound), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(outputImage.Texture))
 	default:
-		return errors.New("Unknown texture type")
+		return fmt.Errorf("unknown texture type %T", inputImage)
 	}
 
 	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, int32(filter.Arg))
@@ -369,7 +369,7 @@ func Viewport(x, y, width, height int) {
 
 func Init() error {
 	if err := gl.Register(); err != nil {
-		return fmt.Errorf("Failed to initialize OpenGL: %s", err)
+		return fmt.Errorf("initialize OpenGL: %w", err)
 	}
 	return nil
 }

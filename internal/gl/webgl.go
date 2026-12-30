@@ -15,8 +15,8 @@
 package gl
 
 import (
-	"errors"
 	"fmt"
+	"strings"
 	"syscall/js"
 
 	"vuelto.pp.ua/internal/font"
@@ -81,7 +81,7 @@ func NewShader(shaderType any) (*Shader, error) {
 		shader.DesktopShader = userShader.DesktopShader
 		shader.WebShader = userShader.WebShader
 	default:
-		return nil, errors.New("Failed to detect the shader type")
+		return nil, fmt.Errorf("detect shader type: unsupported shader type %T", shaderType)
 	}
 
 	shader.Shader = webgl.CreateShader(shader.Type)
@@ -92,6 +92,9 @@ func NewShader(shaderType any) (*Shader, error) {
 
 func (s *Shader) Compile() error {
 	webgl.CompileShader(s.Shader)
+	if !webgl.GetShaderParameter(s.Shader, webgl.COMPILE_STATUS).Bool() {
+		return fmt.Errorf("compile shader: %s", strings.TrimSpace(webgl.GetShaderInfoLog(s.Shader)))
+	}
 	return nil
 }
 
@@ -111,6 +114,9 @@ func (p *Program) Link() error {
 	webgl.AttachShader(p.Program, p.VertexShader)
 	webgl.AttachShader(p.Program, p.FragmentShader)
 	webgl.LinkProgram(p.Program)
+	if !webgl.GetProgramParameter(p.Program, webgl.LINK_STATUS).Bool() {
+		return fmt.Errorf("link program: %s", strings.TrimSpace(webgl.GetProgramInfoLog(p.Program)))
+	}
 	return nil
 }
 
@@ -127,8 +133,12 @@ func (p *Program) Delete() {
 }
 
 func (p *Program) UniformLocation(location string) (*Location, error) {
+	loc := webgl.GetUniformLocation(p.Program, location)
+	if loc.IsUndefined() || loc.IsNull() {
+		return nil, fmt.Errorf("uniform %q not found", location)
+	}
 	return &Location{
-		UniformLocation: webgl.GetUniformLocation(p.Program, location),
+		UniformLocation: loc,
 	}, nil
 }
 
@@ -151,7 +161,7 @@ func (l *Location) Set(arg ...float32) error {
 	case 4:
 		webgl.Uniform4f(l.UniformLocation, arg[0], arg[1], arg[2], arg[3])
 	default:
-		return errors.New("Unsupported uniform length")
+		return fmt.Errorf("unsupported uniform length %d", len(arg))
 	}
 	return nil
 }
@@ -186,7 +196,7 @@ func (b *Buffer) Bind(args ...*Arguments) error {
 		case EBO:
 			webgl.BindBuffer(webgl.ELEMENT_ARRAY_BUFFER, b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("bind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -202,7 +212,7 @@ func (b *Buffer) UnBind(args ...*Arguments) error {
 		case EBO:
 			webgl.BindBuffer(webgl.ELEMENT_ARRAY_BUFFER, js.Null())
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("unbind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -227,7 +237,7 @@ func (b *Buffer) Delete(args ...*Arguments) error {
 		case EBO:
 			webgl.DeleteBuffer(b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("delete buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -254,7 +264,7 @@ func (t *Texture) Configure(inputImage any, filter *Arguments) error {
 	case *font.Font:
 		webgl.TexImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, outputImage.Widthbound, outputImage.Heightbound, 0, webgl.RGBA, webgl.UNSIGNED_BYTE, outputImage.Texture)
 	default:
-		return errors.New("Unknown texture type")
+		return fmt.Errorf("unknown texture type %T", inputImage)
 	}
 
 	webgl.TexParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MIN_FILTER, *filter.Arg)
@@ -320,6 +330,5 @@ func Viewport(x, y, width, height int) {
 }
 
 func Init() error {
-	webgl.InitWebGL()
-	return nil
+	return webgl.InitWebGL()
 }

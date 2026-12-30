@@ -18,7 +18,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer player.Close()
+	defer func() {
+		if err := player.Close(); err != nil {
+			log.Printf("could not close audio: %v", err)
+		}
+	}()
 
 	playing := false
 	r := w.NewRenderer2D()
@@ -33,8 +37,11 @@ func main() {
 			}
 		}
 		if w.KeyPressedOnce(vuelto.Keys["T"]) {
-			player.Stop()
-			playing = false
+			if err := player.Stop(); err != nil {
+				log.Printf("could not stop audio: %v", err)
+			} else {
+				playing = false
+			}
 		}
 
 		select {

@@ -32,7 +32,9 @@ func main() {
 
 	for !w.Close() {
 		r.ClearColor([4]int{20, 25, 35, 255})
-		pixelmap.Draw()
+		if err := pixelmap.Draw(); err != nil {
+			log.Fatal(err)
+		}
 		w.Refresh()
 	}
 }

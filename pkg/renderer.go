@@ -25,13 +25,13 @@ type Renderer2D struct {
 
 // compileProgram compiles and links the default vertex/fragment shader pair.
 // The returned program is ready to use; callers own it and must delete it.
-func compileProgram(label string) (*gl.Program, error) {
+func compileProgram(caller string) (*gl.Program, error) {
 	vertexShader, err := gl.NewShader(gl.VertexShader{
 		WebShader:     ushaders.WebVShader,
 		DesktopShader: ushaders.DesktopVShader,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create vertex shader for %s: %w", label, err)
+		return nil, fmt.Errorf("%s: create vertex shader: %w", caller, err)
 	}
 	defer vertexShader.Delete()
 
@@ -40,20 +40,20 @@ func compileProgram(label string) (*gl.Program, error) {
 		DesktopShader: ushaders.DesktopFShader,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create fragment shader for %s: %w", label, err)
+		return nil, fmt.Errorf("%s: create fragment shader: %w", caller, err)
 	}
 	defer fragmentShader.Delete()
 
 	if err := vertexShader.Compile(); err != nil {
-		return nil, fmt.Errorf("compile vertex shader for %s: %w", label, err)
+		return nil, fmt.Errorf("%s: compile vertex shader: %w", caller, err)
 	}
 	if err := fragmentShader.Compile(); err != nil {
-		return nil, fmt.Errorf("compile fragment shader for %s: %w", label, err)
+		return nil, fmt.Errorf("%s: compile fragment shader: %w", caller, err)
 	}
 
 	program := gl.NewProgram(*vertexShader, *fragmentShader)
 	if err := program.Link(); err != nil {
-		return nil, fmt.Errorf("link shader program for %s: %w", label, err)
+		return nil, fmt.Errorf("%s: link shader program: %w", caller, err)
 	}
 
 	return program, nil

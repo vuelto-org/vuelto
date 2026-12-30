@@ -46,8 +46,12 @@ func main() {
 			log.Fatal(err)
 		}
 
-		image.Draw()
-		image1.Draw()
+		if err := image.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := image1.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 
 		w1.Refresh()
 		w2.Refresh()

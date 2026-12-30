@@ -21,9 +21,17 @@ if err := myAudioFile.Start(); err != nil {
 // ...
 
 // stop.
-myAudioFile.Stop()
+if err := myAudioFile.Stop(); err != nil {
+    log.Fatal(err)
+}
 ```
 
-`Start()` initializes the audio output once, rewinds the stream, and returns an error if playback cannot be initialized. Check the returned error so audio-device failures are not silent.
+`Start()` initializes the audio output once, rewinds the stream, and returns an error if playback cannot be initialized. `Stop()` stops playback, rewinds the stream, and returns any stream rewind error. Check the returned errors so audio failures are not silent.
 
-If you don't need the audio anymore, you should `myAudioFile.Close()` to close the file.
+If you don't need the audio anymore, call `myAudioFile.Close()` (which returns an `error`) to close the file:
+
+```go
+if err := myAudioFile.Close(); err != nil {
+    log.Fatal(err)
+}
+```

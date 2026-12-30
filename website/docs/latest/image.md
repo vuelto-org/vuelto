@@ -43,10 +43,12 @@ if err != nil {
 }
 ```
 
-Then, whenever you feel like it, draw it. Just make sure to do it inside the game loop.
+Then, whenever you feel like it, draw it. Just make sure to do it inside the game loop. `Draw()` returns an `error`.
 
 ```go
-myImage.Draw() // renders your image
+if err := myImage.Draw(); err != nil { // renders your image
+    log.Fatal(err)
+}
 ```
 
 We recommend using raw paths on desktop, however, **heads up as they won't work on the web.**
@@ -70,7 +72,9 @@ if err != nil {
 And then you can draw it as usual.
 
 ```go
-myImage.Draw()
+if err := myImage.Draw(); err != nil {
+    log.Fatal(err)
+}
 ```
 
 You can also load an image from a URL using `ImageHTTP`:

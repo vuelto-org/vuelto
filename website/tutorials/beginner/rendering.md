@@ -49,13 +49,15 @@ if err != nil {
 // ...
 ```
 
-And now we can render the line inside of the game loop.
+And now we can render the line inside of the game loop (`Draw()` returns an `error`).
 
 ```go
 // ...
 for !w.Close() {
 	// ...
-	line.Draw()
+	if err := line.Draw(); err != nil {
+		log.Fatal(err)
+	}
 	// ...
 }
 // ...
@@ -78,14 +80,16 @@ if err != nil {
 }
 ```
 
-And now we can render the rectangle inside of the game loop.
+And now we can render the rectangle inside of the game loop (`Draw()` returns an `error`).
 
 ```go
 // ...
 for !w.Close() {
-  // ...
-  rect.Draw()
-  // ...
+	// ...
+	if err := rect.Draw(); err != nil {
+		log.Fatal(err)
+	}
+	// ...
 }
 // ...
 ```
@@ -109,13 +113,15 @@ The arguments work as follows:
 - The next 4 arguments are the x and y coordinates of the top left corner of the image, and the width and height of the image.
 - The last argument is an optional `*ImageOptions` for image processing.
 
-And now we can render the image inside of the game loop.
+And now we can render the image inside of the game loop (`Draw()` returns an `error`).
 
 ```go
 // ...
 for !w.Close() {
 	// ...
-	img.Draw()
+	if err := img.Draw(); err != nil {
+		log.Fatal(err)
+	}
 	// ...
 }
 // ...

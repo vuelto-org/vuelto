@@ -15,10 +15,9 @@
 package web
 
 import (
-	"log"
-	"syscall/js"
-
+	"fmt"
 	"strconv"
+	"syscall/js"
 )
 
 type Canvas struct {
@@ -29,13 +28,15 @@ type Context struct {
 	JSContext js.Value
 }
 
-func (c *Canvas) GetContext(inputContext string) Context {
-	context := c.JSCanvas.Call("getContext", inputContext)
-	if context.IsNull() {
-		log.Fatalln("failed to get context: ", inputContext)
-		return Context{}
+func (c *Canvas) GetContext(inputContext string) (Context, error) {
+	if c.JSCanvas.IsUndefined() || c.JSCanvas.IsNull() {
+		return Context{}, fmt.Errorf("get %s context: canvas element not found", inputContext)
 	}
-	return Context{context}
+	context := c.JSCanvas.Call("getContext", inputContext)
+	if context.IsUndefined() || context.IsNull() {
+		return Context{}, fmt.Errorf("get %s context: browser returned null context", inputContext)
+	}
+	return Context{context}, nil
 }
 
 func (c *Canvas) Get(inputKey string) js.Value {

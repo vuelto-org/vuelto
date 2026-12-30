@@ -23,12 +23,14 @@ Set individual pixels with `SetPixel(x, y, color)`, where `color` is an RGBA arr
 pixelmap.SetPixel(10, 20, [4]int{255, 0, 0, 255})
 ```
 
-Then draw the pixelmap inside the game loop with `Draw()`:
+Then draw the pixelmap inside the game loop with `Draw()`, which returns an `error`:
 
 ```go
 for !window.Close() {
     renderer.ClearColor([4]int{0, 0, 0, 255})
-    pixelmap.Draw()
+    if err := pixelmap.Draw(); err != nil {
+        log.Fatal(err)
+    }
     window.Refresh()
 }
 ```

@@ -150,7 +150,10 @@ func main() {
 	if err := os.WriteFile(fontPath, fontData, 0o600); err != nil {
 		log.Fatal(err)
 	}
-	fontTextureData := font.Load(window.Width, window.Height, fontPath, "backend font rasterizer", 28)
+	fontTextureData, err := font.Load(window.Width, window.Height, fontPath, "backend font rasterizer", 28)
+	if err != nil {
+		log.Fatal(err)
+	}
 	fontTexture := gl.GenTexture()
 	fontTexture.Bind()
 	if err := fontTexture.Configure(fontTextureData, gl.LINEAR); err != nil {

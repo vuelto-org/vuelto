@@ -14,7 +14,6 @@ package ui
 
 import (
 	"embed"
-	"errors"
 	"fmt"
 
 	"vuelto.pp.ua/internal/font"
@@ -54,71 +53,91 @@ type Font struct {
 }
 
 func (f *Font) loadFont() error {
+	var file *font.Font
+	var err error
+	switch fontFile := f.file.(type) {
+	case string:
+		file, err = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile, f.text, f.size)
+	case FontPath:
+		file, err = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile.Path, f.text, f.size)
+	case FontEmbed:
+		file, err = font.LoadAsEmbed(f.context.Window.Width, f.context.Window.Height, fontFile.Filesystem, fontFile.Font, f.text, f.size)
+	case FontHTTP:
+		file, err = font.LoadAsHTTP(f.context.Window.Width, f.context.Window.Height, fontFile.Url, f.text, f.size)
+	default:
+		return fmt.Errorf("ui.Font.loadFont: unsupported source type %T (expected string, FontPath, FontEmbed, or FontHTTP)", f.file)
+	}
+	if err != nil {
+		return fmt.Errorf("ui.Font.loadFont: load source: %w", err)
+	}
+
 	f.context.Window.SetCurrent()
+	defer f.context.Window.UnsetCurrent()
 
 	vertexShader, err := gl.NewShader(gl.VertexShader{
 		WebShader:     ushaders.WebVShader,
 		DesktopShader: ushaders.DesktopVShader,
 	})
-
 	if err != nil {
-		return fmt.Errorf("Failed to create a new VertexShader used for font\n %s", err)
+		return fmt.Errorf("ui.Font.loadFont: create vertex shader: %w", err)
 	}
+	defer vertexShader.Delete()
 
 	fragmentShader, err := gl.NewShader(gl.FragmentShader{
 		WebShader:     ushaders.WebFShader,
 		DesktopShader: ushaders.DesktopFShader,
 	})
-
 	if err != nil {
-		return fmt.Errorf("Failed to create a new FragmentShader used for font\n %s", err)
+		return fmt.Errorf("ui.Font.loadFont: create fragment shader: %w", err)
 	}
-
-	vertexShader.Compile()
-	defer vertexShader.Delete()
-
-	fragmentShader.Compile()
 	defer fragmentShader.Delete()
 
-	program := gl.NewProgram(*vertexShader, *fragmentShader)
-	program.Link()
+	if err := vertexShader.Compile(); err != nil {
+		return fmt.Errorf("ui.Font.loadFont: compile vertex shader: %w", err)
+	}
+	if err := fragmentShader.Compile(); err != nil {
+		return fmt.Errorf("ui.Font.loadFont: compile fragment shader: %w", err)
+	}
 
+	program := gl.NewProgram(*vertexShader, *fragmentShader)
+	if err := program.Link(); err != nil {
+		return fmt.Errorf("ui.Font.loadFont: link shader program: %w", err)
+	}
 	program.Use()
 
+	cleanup := true
+	defer func() {
+		if cleanup {
+			program.Delete()
+		}
+	}()
+
 	location, err := program.UniformLocation("uniformColor")
-	location.Set(1, 1, 1, 1)
 	if err != nil {
-		return fmt.Errorf("Failed to find uniformColor location used for font\n %s", err)
+		return fmt.Errorf("ui.Font.loadFont: look up uniform: %w", err)
+	}
+	if err := location.Set(1, 1, 1, 1); err != nil {
+		return fmt.Errorf("ui.Font.loadFont: set uniform \"uniformColor\": %w", err)
 	}
 
 	location, err = program.UniformLocation("useTexture")
-	location.SetBool(true)
 	if err != nil {
-		return fmt.Errorf("Failed to find useTexture location used for font\n %s", err)
+		return fmt.Errorf("ui.Font.loadFont: look up uniform: %w", err)
 	}
+	location.SetBool(true)
 
 	indices := []uint16{
 		0, 1, 3,
 		1, 2, 3,
 	}
 
-	var file *font.Font
-	switch fontFile := f.file.(type) {
-	case string:
-		file = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile, f.text, f.size)
-	case FontPath:
-		file = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile.Path, f.text, f.size)
-	case FontEmbed:
-		file = font.LoadAsEmbed(f.context.Window.Width, f.context.Window.Height, fontFile.Filesystem, fontFile.Font, f.text, f.size)
-	case FontHTTP:
-		file = font.LoadAsHTTP(f.context.Window.Width, f.context.Window.Height, fontFile.Url, f.text, f.size)
-	default:
-		return errors.New("Failed to detect font type")
-	}
-
 	texture := gl.GenTexture()
 	texture.Bind()
-	texture.Configure(file, gl.NEAREST)
+	if err := texture.Configure(file, gl.NEAREST); err != nil {
+		texture.UnBind()
+		texture.Delete()
+		return fmt.Errorf("ui.Font.loadFont: configure texture: %w", err)
+	}
 	texture.UnBind()
 
 	position := (Coordinates{
@@ -135,12 +154,14 @@ func (f *Font) loadFont() error {
 	}
 
 	buffer := gl.GenBuffers(vertices, indices)
-	buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		texture.Delete()
+		return fmt.Errorf("ui.Font.loadFont: %w", err)
+	}
 
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
-
-	f.context.Window.UnsetCurrent()
+	cleanup = false
 
 	f.buffer = buffer
 	f.texture = texture

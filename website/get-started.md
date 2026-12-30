@@ -44,7 +44,9 @@ func main() {
 
 	for !w.Close() {
 		ren.ClearColor([4]int{35, 40, 55, 255})
-		image.Draw()
+		if err := image.Draw(); err != nil {
+			log.Fatal(err)
+		}
 		w.Refresh()
 	}
 }

@@ -38,9 +38,15 @@ func main() {
 			log.Fatal(err)
 		}
 
-		rect.Draw()
-		rect2.Draw()
-		line.Draw()
+		if err := rect.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := rect2.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := line.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 
 		if err := ren.DrawRect(0.65, -0.65, 0.2, 0.2, [4]int{220, 80, 160, 255}); err != nil {
 			log.Fatal(err)

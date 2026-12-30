@@ -64,16 +64,16 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	case ImageHTTP:
 		file, err = image.LoadAsHTTP(userImage.Url)
 	default:
-		return nil, fmt.Errorf("load image: unsupported source type %T (expected string, ImageEmbed or ImageHTTP)", imageFile)
+		return nil, fmt.Errorf("Renderer2D.LoadImage: unsupported image source type %T (expected string, ImageEmbed, or ImageHTTP)", imageFile)
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("Renderer2D.LoadImage: load source: %w", err)
 	}
 
 	r.Window.SetCurrent()
 	defer r.Window.UnsetCurrent()
 
-	program, err := compileProgram("image")
+	program, err := compileProgram("Renderer2D.LoadImage")
 	if err != nil {
 		return nil, err
 	}
@@ -95,13 +95,15 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 
 	location, err := program.UniformLocation("uniformColor")
 	if err != nil {
-		return nil, fmt.Errorf("load image: find uniformColor location: %w", err)
+		return nil, fmt.Errorf("Renderer2D.LoadImage: look up uniform: %w", err)
 	}
-	location.Set(0, 0, 0, 1.0)
+	if err := location.Set(0, 0, 0, 1.0); err != nil {
+		return nil, fmt.Errorf("Renderer2D.LoadImage: set uniform \"uniformColor\": %w", err)
+	}
 
 	location, err = program.UniformLocation("useTexture")
 	if err != nil {
-		return nil, fmt.Errorf("load image: find useTexture location: %w", err)
+		return nil, fmt.Errorf("Renderer2D.LoadImage: look up uniform: %w", err)
 	}
 	location.SetBool(true)
 
@@ -111,7 +113,7 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	}
 
 	if options != nil && file.RGBA == nil {
-		return nil, fmt.Errorf("load image: image processing requires a decoded RGBA image")
+		return nil, fmt.Errorf("Renderer2D.LoadImage: apply image options: decoded RGBA pixel data is unavailable")
 	}
 
 	texture := gl.GenTexture()
@@ -141,13 +143,13 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 	texture.UnBind()
 	if cfgErr != nil {
 		texture.Delete()
-		return nil, fmt.Errorf("load image: configure texture: %w", cfgErr)
+		return nil, fmt.Errorf("Renderer2D.LoadImage: configure texture: %w", cfgErr)
 	}
 
 	buffer := gl.GenBuffers(vertices, indices)
 	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
 		texture.Delete()
-		return nil, fmt.Errorf("load image: bind buffers: %w", err)
+		return nil, fmt.Errorf("Renderer2D.LoadImage: %w", err)
 	}
 
 	buffer.Data()
@@ -169,8 +171,9 @@ func (r *Renderer2D) LoadImage(imageFile any, x, y, width, height float32, optio
 }
 
 // Draws the image that's loaded before.
-func (img *Image) Draw() {
+func (img *Image) Draw() error {
 	img.Renderer.Window.SetCurrent()
+	defer img.Renderer.Window.UnsetCurrent()
 
 	vertices := []float32{
 		img.Pos.X, img.Pos.Y, 0.0, 0.0, 0.0,
@@ -180,15 +183,20 @@ func (img *Image) Draw() {
 	}
 
 	img.program.Use()
-	img.buffer.Bind(gl.VA, gl.VBO, gl.EBO)
+	defer img.program.UnUse()
+
+	if err := img.buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		return fmt.Errorf("Image.Draw: %w", err)
+	}
 	img.buffer.Update(vertices)
 
 	img.texture.Bind()
 	gl.DrawElements(img.indices)
 	img.texture.UnBind()
 
-	img.buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
-	img.program.UnUse()
+	if err := img.buffer.UnBind(gl.VA, gl.VBO, gl.EBO); err != nil {
+		return fmt.Errorf("Image.Draw: %w", err)
+	}
 
-	img.Renderer.Window.UnsetCurrent()
+	return nil
 }

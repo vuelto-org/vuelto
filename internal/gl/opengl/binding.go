@@ -159,14 +159,14 @@ func getOpenGLLibrary() (string, error) {
 	case "windows":
 		return "opengl32.dll", nil
 	default:
-		panic(fmt.Errorf("GOOS=%s is not supported", runtime.GOOS))
+		return "", fmt.Errorf("GOOS=%s is not supported", runtime.GOOS)
 	}
 }
 
 func Register() error {
 	library, err := getOpenGLLibrary()
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	libGL, err := openLibrary(library)

@@ -29,7 +29,9 @@ func main() {
 			mouse.X/float32(width)*2-1,
 			1-mouse.Y/float32(height)*2,
 		)
-		marker.Draw()
+		if err := marker.Draw(); err != nil {
+			log.Fatal(err)
+		}
 
 		if w.KeyPressed(vuelto.Keys["Space"]) {
 			marker.Width, marker.Height = 0.09, 0.09

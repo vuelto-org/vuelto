@@ -13,7 +13,7 @@
 package ui
 
 import (
-	"errors"
+	"fmt"
 
 	vuelto "vuelto.pp.ua/pkg"
 )
@@ -80,7 +80,7 @@ func (c *Context) NewElement(elementType any, coordinates Coordinates) error {
 		element.Coordinates = coordinates
 		element.Draw = font.draw
 	default:
-		return errors.New("Failed to detect font type")
+		return fmt.Errorf("ui.Context.NewElement: unsupported UI element type %T (expected ui.Label)", elementType)
 	}
 
 	c.Elements = append(c.Elements, element)

@@ -44,7 +44,7 @@ type AudioPlayer struct {
 func OpenAudioFile(filePath string) (*AudioPlayer, error) {
 	f, err := os.Open(filePath)
 	if err != nil {
-		return nil, fmt.Errorf("open audio file %q: %w", filePath, err)
+		return nil, fmt.Errorf("OpenAudioFile: open %q: %w", filePath, err)
 	}
 
 	var streamer beep.StreamSeekCloser
@@ -57,12 +57,12 @@ func OpenAudioFile(filePath string) (*AudioPlayer, error) {
 		streamer, format, err = mp3.Decode(f)
 	default:
 		f.Close()
-		return nil, fmt.Errorf("open audio file %q: unsupported format %q (supported: .wav, .mp3)", filePath, filepath.Ext(filePath))
+		return nil, fmt.Errorf("OpenAudioFile: unsupported audio format %q for %q (supported: .wav, .mp3)", filepath.Ext(filePath), filePath)
 	}
 
 	if err != nil {
 		f.Close()
-		return nil, fmt.Errorf("decode audio file %q: %w", filePath, err)
+		return nil, fmt.Errorf("OpenAudioFile: decode %q: %w", filePath, err)
 	}
 
 	return &AudioPlayer{
@@ -79,14 +79,14 @@ func (a *AudioPlayer) Start() error {
 	if !audioSpeakerInitialized {
 		if err := speaker.Init(a.Format.SampleRate, a.Format.SampleRate.N(time.Second/10)); err != nil {
 			audioSpeakerMu.Unlock()
-			return fmt.Errorf("failed to initialize audio output: %w", err)
+			return fmt.Errorf("AudioPlayer.Start: initialize audio output: %w", err)
 		}
 		audioSpeakerInitialized = true
 	}
 	audioSpeakerMu.Unlock()
 
 	if err := a.Streamer.Seek(0); err != nil {
-		return fmt.Errorf("failed to rewind audio stream: %w", err)
+		return fmt.Errorf("AudioPlayer.Start: rewind audio stream: %w", err)
 	}
 	select {
 	case <-a.Done:
@@ -102,13 +102,19 @@ func (a *AudioPlayer) Start() error {
 	return nil
 }
 
-// Stops playing the audio file.
-func (a *AudioPlayer) Stop() {
+// Stops playing the audio file and rewinds the stream to the beginning.
+func (a *AudioPlayer) Stop() error {
 	speaker.Clear()
-	a.Streamer.Seek(0)
+	if err := a.Streamer.Seek(0); err != nil {
+		return fmt.Errorf("AudioPlayer.Stop: rewind audio stream: %w", err)
+	}
+	return nil
 }
 
 // Closes the audio file.
-func (a *AudioPlayer) Close() {
-	a.File.Close()
+func (a *AudioPlayer) Close() error {
+	if err := a.File.Close(); err != nil {
+		return fmt.Errorf("AudioPlayer.Close: close audio file: %w", err)
+	}
+	return nil
 }

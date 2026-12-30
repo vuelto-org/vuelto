@@ -72,11 +72,13 @@ for !window.Close() {
 
 ```go
 for !window.Close() {
- image.Draw()
+	if err := image.Draw(); err != nil {
+		log.Fatal(err)
+	}
 
-  // ...
+	// ...
 
- window.Refresh()
+	window.Refresh()
 }
 ```
 

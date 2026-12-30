@@ -55,7 +55,7 @@ var initialized bool
 
 func InitWindow() (*Window, error) {
 	if _, enabled := os.LookupEnv("VUELTO_DISABLE_WEB_BUILD_ERRORS"); enabled == false && initialized {
-		return nil, errors.New("Vuelto does NOT support having multiple windows for WASM deployment.")
+		return nil, errors.New("multiple windows are not supported in WebAssembly")
 	} else if !initialized {
 		initialized = true
 	}
@@ -72,7 +72,7 @@ func InitWindow() (*Window, error) {
 	}
 
 	if w.JSCanvas.IsNull() {
-		return nil, errors.New("Failed to create or fetch canvas")
+		return nil, errors.New("failed to create or find canvas element")
 	}
 
 	return w, nil
@@ -176,7 +176,7 @@ func (w *Window) Create() error {
 	}
 
 	if _, enabled := os.LookupEnv("VUELTO_DISABLE_WEB_BUILD_ERRORS"); enabled == false && w.Transparency {
-		return errors.New("Web doesn't support transparent windows!")
+		return errors.New("transparent windows are not supported in WebAssembly")
 	}
 
 	return nil

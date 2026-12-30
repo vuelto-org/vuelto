@@ -111,7 +111,7 @@ func getGlfwLibrary() (string, error) {
 	case "windows":
 		return "glfw3.dll", nil
 	default:
-		panic(fmt.Errorf("GOOS=%s is not supported", runtime.GOOS))
+		return "", fmt.Errorf("GOOS=%s is not supported", runtime.GOOS)
 	}
 }
 
@@ -124,12 +124,12 @@ func Init() error {
 
 	library, err := getGlfwLibrary()
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	libGLFW, err := openLibrary(library)
 	if err != nil {
-		return fmt.Errorf("Failed to load GLFW library: %w", err)
+		return fmt.Errorf("failed to load GLFW library: %w", err)
 	}
 
 	purego.RegisterLibFunc(&cInit, libGLFW, "glfwInit")
@@ -156,7 +156,7 @@ func Init() error {
 
 	runtime.LockOSThread()
 	if cInit() == False {
-		return fmt.Errorf("Failed to initialize GLFW")
+		return fmt.Errorf("failed to initialize GLFW")
 	}
 	initialized = true
 	return nil
@@ -195,13 +195,13 @@ func WindowHint(hint, value int) {
 
 func CreateWindow(width, height int, title string, monitor, share uintptr) (*Window, error) {
 	if cCreateWindow == nil {
-		return nil, fmt.Errorf("GLFW not initialized")
+		return nil, fmt.Errorf("GLFW is not initialized")
 	}
 
 	handle := cCreateWindow(int32(width), int32(height), Str(title), monitor, share)
 	if handle == 0 {
 		code, msg := GetError()
-		return nil, fmt.Errorf("Failed to create GLFW window: code %d (%s)", code, msg)
+		return nil, fmt.Errorf("failed to create GLFW window: %s (code %d)", msg, code)
 	}
 
 	return &Window{handle: handle}, nil

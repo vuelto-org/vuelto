@@ -54,11 +54,17 @@ var (
 	VERTEX_ARRAY         js.Value
 	DYNAMIC_DRAW         js.Value
 	LINES                js.Value
+	COMPILE_STATUS       js.Value
+	LINK_STATUS          js.Value
 )
 
-func InitWebGL() {
+func InitWebGL() error {
 	canvas = web.Document.GetElementById("vuelto")
-	gl = canvas.GetContext("webgl2").JSContext
+	ctx, err := canvas.GetContext("webgl2")
+	if err != nil {
+		return err
+	}
+	gl = ctx.JSContext
 
 	VERTEX_SHADER = gl.Get("VERTEX_SHADER")
 	FRAGMENT_SHADER = gl.Get("FRAGMENT_SHADER")
@@ -90,6 +96,10 @@ func InitWebGL() {
 	VERTEX_ARRAY = gl.Get("VERTEX_ARRAY")
 	DYNAMIC_DRAW = gl.Get("DYNAMIC_DRAW")
 	LINES = gl.Get("LINES")
+	COMPILE_STATUS = gl.Get("COMPILE_STATUS")
+	LINK_STATUS = gl.Get("LINK_STATUS")
+
+	return nil
 }
 
 func CreateShader(inputType js.Value) js.Value {
@@ -221,7 +231,11 @@ func GetShaderParameter(shader js.Value, pname js.Value) js.Value {
 }
 
 func GetShaderInfoLog(shader js.Value) string {
-	return gl.Call("getShaderInfoLog", shader).String()
+	info := gl.Call("getShaderInfoLog", shader)
+	if info.IsUndefined() || info.IsNull() {
+		return ""
+	}
+	return info.String()
 }
 
 func GetProgramParameter(program js.Value, pname js.Value) js.Value {
@@ -229,7 +243,11 @@ func GetProgramParameter(program js.Value, pname js.Value) js.Value {
 }
 
 func GetProgramInfoLog(program js.Value) string {
-	return gl.Call("getProgramInfoLog", program).String()
+	info := gl.Call("getProgramInfoLog", program)
+	if info.IsUndefined() || info.IsNull() {
+		return ""
+	}
+	return info.String()
 }
 
 func CreateTexture() js.Value {

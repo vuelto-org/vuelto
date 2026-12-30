@@ -57,10 +57,11 @@ func main() {
 
 	for !w.Close() {
 		ren.ClearColor([4]int{35, 40, 55, 255})
-		imageTwo.Draw()
-		imageOne.Draw()
-		embeddedImage.Draw()
-		embeddedGalaxy.Draw()
+		for _, img := range []*vuelto.Image{imageTwo, imageOne, embeddedImage, embeddedGalaxy} {
+			if err := img.Draw(); err != nil {
+				log.Fatalln(err)
+			}
+		}
 		w.Refresh()
 	}
 }

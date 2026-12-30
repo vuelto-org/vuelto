@@ -61,7 +61,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	mp3Player.Close()
+	if err := mp3Player.Close(); err != nil {
+		log.Fatal(err)
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/tree.png", func(w http.ResponseWriter, _ *http.Request) {
@@ -261,9 +263,13 @@ func main() {
 	audioStarted := false
 	defer func() {
 		if audioStarted {
-			audio.Stop()
+			if err := audio.Stop(); err != nil {
+				log.Printf("audio stop failed: %v", err)
+			}
 		}
-		audio.Close()
+		if err := audio.Close(); err != nil {
+			log.Printf("audio close failed: %v", err)
+		}
 	}()
 
 	mouseMarker, err := renderer.NewRect(0, 0, 0.025, 0.025, [4]int{250, 230, 80, 255})
@@ -344,9 +350,12 @@ func main() {
 		}
 		if pressedKeys["T"] {
 			if playing {
-				audio.Stop()
-				playing = false
-				log.Println("audio playback stopped")
+				if err := audio.Stop(); err != nil {
+					log.Printf("audio stop failed: %v", err)
+				} else {
+					playing = false
+					log.Println("audio playback stopped")
+				}
 			} else {
 				log.Println("audio is not playing")
 			}
@@ -374,9 +383,15 @@ func main() {
 			mouseMarker.Pos.Y -= window.GetDeltaTime() * 0.08
 		}
 
-		pixelmap.Draw()
-		immediateRect.Draw()
-		immediateLine.Draw()
+		if err := pixelmap.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		if err := immediateRect.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		if err := immediateLine.Draw(); err != nil {
+			log.Fatal(err)
+		}
 		if immediateDraw {
 			if err := renderer.DrawRect(-0.25, 0.2, 0.18, 0.18, [4]int{220, 90, 110, 255}); err != nil {
 				log.Fatal(err)
@@ -386,14 +401,24 @@ func main() {
 			}
 			immediateDraw = false
 		}
-		pathImage.Draw()
-		embeddedImage.Draw()
-		httpImage.Draw()
-		mouseMarker.Draw()
+		if err := pathImage.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		if err := embeddedImage.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		if err := httpImage.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		if err := mouseMarker.Draw(); err != nil {
+			log.Fatal(err)
+		}
 		context.Draw()
 
 		previewRenderer.ClearColor([4]int{24, 42, 58, 150})
-		previewRect.Draw()
+		if err := previewRect.Draw(); err != nil {
+			log.Fatal(err)
+		}
 		previewWindow.Refresh()
 		window.Refresh()
 	}

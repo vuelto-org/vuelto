@@ -6,7 +6,8 @@
 ### Breaking changes
 
 - Moved UI/font rendering out of `pkg` into a new `ui` package (`UIRenderer` and `Window.NewUIRenderer()` were removed; fonts are now created through `ui.NewUIContext(...)` and `Context.NewElement(...)` with `ui.Label`, `ui.Coordinates`, and anchors).
-- `AudioPlayer.Start()` now returns an `error` to report speaker initialization and stream rewind failures.
+- `AudioPlayer.Start()`, `AudioPlayer.Stop()`, and `AudioPlayer.Close()` now return an `error` to surface speaker initialization, stream rewind, and file close failures.
+- `Image.Draw()`, `Line.Draw()`, `Rect.Draw()`, and `Pixelmap.Draw()` now return an `error` instead of silently ignoring OpenGL buffer or texture errors.
 
 ### Additions
 
@@ -27,7 +28,12 @@
 - Restructured `internal/event` into backend subpackages (`glfw`, `web`, `x11`, `wayland`).
 - Migrated documentation from MkDocs (`mkdocs.yml`) to Zensical (`zensical.toml`), added a UTC deploy timestamp in `.github/workflows/deploy.yml`, and updated `shell.nix` with X11, Wayland, and Zensical dependencies.
 - Reworked `.github/workflows/builds.yml` for CGO-disabled builds, WebAssembly builds, Linux/FreeBSD cross-builds, tagged X11/Wayland builds, and FreeBSD VM builds, and bumped GitHub Actions versions across workflows.
-- Replaced `website/docs/developers/framerate.md` with `frametime.md`, added `ui.md`, updated roadmap and window docs, and rebuilt web demo `.wasm` files.
+- Replaced `website/docs/developers/framerate.md` with `frametime.md`, added `ui.md`, updated roadmap, window, drawing, image, pixelmap, audio, and tutorial docs for error handling, and rebuilt web demo `.wasm` files.
+- Updated `internal/image` and `internal/font` loaders to return `error` instead of terminating with `log.Fatal` or `panic`, propagating load, network, and decode failures to `Renderer2D.LoadImage` and `ui.Context.NewElement`, and added dimension validation in `LoadPixelmap`.
+- Removed `panic` and `log.Fatalln` error paths in `internal/gl/opengl/binding.go`, `internal/window/glfw/binding.go`, and `internal/window/web/canvas.go`, returning errors through `gl.Init()` and `windowing.InitWindow()` instead.
+- Added WebGL shader compilation (`COMPILE_STATUS`), program linking (`LINK_STATUS`), and uniform lookup null-checks in `internal/gl/webgl.go`.
+- Extracted shared shader compilation/linking into `compileProgram` in `pkg/renderer.go`, wrapped errors with `%w` across `pkg`, `ui`, `internal/image`, and `internal/font`, and normalized internal OpenGL/WebGL error messages.
+- Updated `examples` and `tests` for error-returning `Draw()`, `AudioPlayer.Stop()`, `AudioPlayer.Close()`, and `font.Load()`.
 - Updated dependencies: `golang.org/x/image` (`0.48.0` -> `0.49.0`), `golang.org/x/sys` (`0.50.0` -> `0.51.0`), and `golang.org/x/text` (`0.44.0` -> `0.45.0`).
 - Removed the legacy test files (`tests/backend/test.go`, `tests/backend2`, `tests/fps`, `tests/rundown/test.go`) to replace them with the new test suites.
 
@@ -48,6 +54,8 @@
 - Fixed font texture bounds and baseline positioning in `internal/font/font_go.go` and `internal/font/font_web.go`.
 - Fixed `ui.Context.NewElement` ignoring errors returned by `loadFont()`.
 - Fixed missing `FontPath` handling in `ui/font.go`.
+- Fixed unchecked shader compilation, program linking, uniform lookup/assignment (`location.Set`), buffer binding/unbinding, and texture configuration errors in `pkg` and `ui/font.go`, ensuring window contexts and allocated GPU/window resources (including `NewWindow` when `Create()` fails) are cleaned up on failure paths.
+- Fixed potential slice out-of-bounds panics on short URLs in `internal/image` and `internal/font` HTTP loaders.
 - Fixed web-incompatible asset paths in `examples/fonts` and `examples/images`, and added missing `ClearColor` in `examples/images`.
 
 ## Vuelto 1.3.0 (04/12/2026)

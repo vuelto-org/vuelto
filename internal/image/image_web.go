@@ -41,7 +41,7 @@ type Image struct {
 
 func Load(imagePath string) (*Image, error) {
 	if os.Getenv("VUELTO_DISABLE_BUILD_ERRORS") == "" {
-		return nil, fmt.Errorf("Load() is not supported in web assembly")
+		return nil, fmt.Errorf("loading image %q from a file path is not supported on WebAssembly (use ImageEmbed or ImageHTTP)", imagePath)
 	}
 	return &Image{}, nil
 }
@@ -101,10 +101,14 @@ func LoadImage(imgData []byte, imageUrl string) (*Image, error) {
 		Width:   rgbaImg.Bounds().Dx(),
 		Height:  rgbaImg.Bounds().Dy(),
 		Texture: webgl.NewUint8Array(rgbaImg.Pix),
-	}
+	}, nil
 }
 
-func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
+func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) (*Image, error) {
+	if width <= 0 || height <= 0 {
+		return nil, fmt.Errorf("build pixelmap texture: invalid dimensions %dx%d", width, height)
+	}
+
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 
 	for x, col := range pixels {
@@ -121,7 +125,7 @@ func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
 		Texture: webgl.NewUint8Array(img.Pix),
 		Width:   img.Rect.Size().X,
 		Height:  img.Rect.Size().Y,
-	}
+	}, nil
 }
 
 func LoadRGBA(img *image.RGBA) *Image {

@@ -34,11 +34,21 @@ You can also create them and render them later, using `NewRect()` / `NewLine()` 
 
 ```go
 myRect, err := renderer.NewRect(-0.4, -0.3, 0.4, 0.4, [4]int{67, 239, 189, 255})
+if err != nil {
+    log.Fatal(err)
+}
 myLine, err := renderer.NewLine(0.5, 0.5, -0.5, -0.5, [4]int{255, 255, 255, 255})
+if err != nil {
+    log.Fatal(err)
+}
 
 // then, when you feel like it, draw them
-myRect.Draw()
-myLine.Draw()
+if err := myRect.Draw(); err != nil {
+    log.Fatal(err)
+}
+if err := myLine.Draw(); err != nil {
+    log.Fatal(err)
+}
 ```
 
 A `Rect` stores its `Renderer`, `Pos` (`*Vector2D`), `Width`, `Height`, and `Color`; a `Line` stores its `Renderer`, `Pos1`, `Pos2` (`*Vector2D`), and `Color`. Changing `Pos` / `Width` / `Height` (or `Pos1` / `Pos2` for a line) takes effect the next time you call `Draw()`. Colors are set when the shape is created.
