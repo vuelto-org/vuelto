@@ -6,4 +6,6 @@ Hey and welcome to the developers part of the docs! This part is focused on peop
 
 - [Contributing guidelines](contribution.md)
 - [Vuelto's 3 ring Engine structure approach](rings.md)
+- [Frametime in Vuelto](frametime.md)
+- [UI Library (WIP)](ui.md)
 - [Vuelto's Box system, how it's designed and how it works](../../blog/posts/boxes.md)

@@ -6,7 +6,7 @@ Hey and welcome to the demo section! Here you can find browser-compatible exampl
     These demo's might take a while to load, depending on the hardware. Please be patient.
 
 !!! note
-    The demo's will be stretched to fit the screen. This is done so mobile users can see the demos better. This behavior can be of course changed by changing the last argument of `vuelto.NewWindow`.
+    The demos are stretched to fit the screen by the web demo runner so mobile users can see them better.
 
 ## 🧩 All examples
 

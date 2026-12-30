@@ -97,6 +97,8 @@ First up, import the vuelto package in your `main.go` file:
 // ...
 import (
 	// ..
+	"log"
+
 	vuelto "vuelto.pp.ua/pkg"
 	// ..
 )
@@ -109,7 +111,10 @@ Next, we need to initialize Vuelto and create a new window. Add the following co
 // ...
 func main() {
 	// ...
-	win := vuelto.NewWindow("My Vuelto Window", 800, 600, false)
+	win, err := vuelto.NewWindow("My Vuelto Window", 800, 600, false, false)
+	if err != nil {
+		log.Fatal(err)
+	}
 	// ...
 }
 // ...
@@ -123,6 +128,7 @@ This will create a window with the following properties:
 | Window's width | `800` |
 | Window's height | `600` |
 | Is the window resizable? | `false` |
+| Is the window transparent? | `false` |
 
 Now we need to keep the game running. This is done by creating a so called game loop. This loop will keep the game running until the window is closed. Add the following code to your `main.go` file:
 
