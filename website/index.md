@@ -19,7 +19,7 @@ hide:
 <a href="https://github.com/vuelto-org/license">
   <img src="https://img.shields.io/badge/license-VL--Cv1.1-blue?style=for-the-badge" alt="License">
 </a>
-<a href="https://github.com/vuelto-org/vuelto/actions/workflows/ci_check.yml">
+<a href="https://github.com/vuelto-org/vuelto/actions/workflows/builds.yml">
   <img src="https://img.shields.io/github/actions/workflow/status/vuelto-org/vuelto/builds.yml?style=for-the-badge" alt="CI Check">
 </a>
 <a href="https://github.com/vuelto-org/vuelto">

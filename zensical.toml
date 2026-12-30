@@ -30,6 +30,9 @@ nav = [
     { "📱 Developer Docs" = [
       { "💻 Dev Home" = "docs/developers/index.md" },
       { "💍 3 Ring approach" = "docs/developers/rings.md" },
+      { "⏱️ Frametime" = "docs/developers/frametime.md" },
+      { "📦 Box system" = "blog/posts/boxes.md" },
+      { "🎨 UI Library" = "docs/developers/ui.md" },
       { "📋 Contribution Guidelines" = "docs/developers/contribution.md" },
     ] },
   ] },
