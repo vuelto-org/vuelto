@@ -5,14 +5,31 @@
     - [x] Linux C Wrapper
         - [x] X11
         - [x] Wayland
+    - [x] `Window.SetIcon` across GLFW, X11, Wayland, and Web
+    - [x] Restructure `internal/event` into backend subpackages
 
-- [ ] Engine
-    - [ ] Give signals when everything is loaded (useful for web)
+- [x] Engine
+    - [x] First frame signal (`OnFirstFrame` and `vuelto:first-frame` web event)
+    - [x] Error handling improvements (error returns instead of `panic`/`log.Fatal` across `Draw()`, audio, GL, windowing, image, and font loaders)
+    - [x] Generic vectors (`Number` constraint) and removal of `internal/trita`
+    - [x] Frame pacing, pixelmap, audio, and WebGL/web backend fixes
 
 - [ ] GUI
     - [ ] Buttons
     - [x] Text
+    - [x] Dedicated `ui` package (`Context`, `Element`, `Label`, font loaders)
+    - [x] Layout anchors
 
 - [ ] Networking
     - [ ] WebSockets
     - [ ] WebTransport
+
+- [x] Website & Docs
+    - [x] Migrate from MkDocs to Zensical
+    - [x] Unified web demo runner with loading screens and rebuilt demos
+    - [x] Updated docs, tutorials, and changelog
+
+- [x] Tooling, Examples & Tests
+    - [x] Rebuilt test suites (`tests/rundown`, `tests/backend`, `internal/window/icon_test.go`)
+    - [x] New and expanded examples (`audio`, `events`, `pixelmap`, `vectors`, `window`)
+    - [x] Updated `makefile`, `shell.nix`, and CI workflows (CGO-disabled, WASM, Linux/FreeBSD, X11/Wayland)
