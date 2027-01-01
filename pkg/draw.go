@@ -22,8 +22,7 @@ func (r *Renderer2D) DrawRect(x, y, width, height float32, color [4]int) error {
 	if err != nil {
 		return err
 	}
-	rect.Draw()
-	return nil
+	return rect.Draw()
 }
 
 // Clears the screen with the specific color that is provided
@@ -35,6 +34,7 @@ func (r *Renderer2D) ClearColor(color [4]int) {
 		float32(color[2])/255,
 		float32(color[3])/255,
 	)
+	gl.Clear()
 	r.Window.UnsetCurrent()
 }
 
@@ -44,6 +44,5 @@ func (r *Renderer2D) DrawLine(x1, y1, x2, y2 float32, color [4]int) error {
 	if err != nil {
 		return err
 	}
-	line.Draw()
-	return nil
+	return line.Draw()
 }

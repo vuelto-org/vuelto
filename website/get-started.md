@@ -25,18 +25,29 @@ All of our examples are inside the examples directory, so take a look there is y
 package main
 
 import (
- vuelto "vuelto.pp.ua/pkg"
+	"log"
+
+	vuelto "vuelto.pp.ua/pkg"
 )
 
 func main() {
- w, _ := vuelto.NewWindow("Image Example - Vuelto", 800, 600, false)
- ren := w.NewRenderer2D()
+	w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, false, false)
+	if err != nil {
+		log.Fatal(err)
+	}
+	ren := w.NewRenderer2D()
 
- image, _ := ren.LoadImage("test/image.png", 0, 0, 0.5, 0.5)
+	image, err := ren.LoadImage("test/image.png", 0, 0, 0.5, 0.5, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
 
- for !w.Close() {
-  image.Draw()
-  w.Refresh()
- }
+	for !w.Close() {
+		ren.ClearColor([4]int{35, 40, 55, 255})
+		if err := image.Draw(); err != nil {
+			log.Fatal(err)
+		}
+		w.Refresh()
+	}
 }
 ```

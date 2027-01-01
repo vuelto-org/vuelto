@@ -13,137 +13,71 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
-  tests:
+  build:
     runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
-
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        build_type: [Debug]
-        c_compiler: [gcc, clang, cl]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.23"
+          go-version-file: go.mod
 
-      - name: Update/Install Packages (Linux)
-        if: startsWith(matrix.os, 'ubuntu')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xorg-dev libasound2-dev
+      - name: Build all packages without cgo and compile WebAssembly
+        run: make ci
 
-      - name: Install GLFW (Windows)
-        if: startsWith(matrix.os, 'windows')
-        shell: pwsh
-        run: |
-          $glfwVersion = "3.4"
-          Invoke-WebRequest -Uri "https://github.com/glfw/glfw/releases/download/$glfwVersion/glfw-$glfwVersion.bin.WIN64.zip" -OutFile "glfw.zip"
-          Expand-Archive -Path "glfw.zip" -DestinationPath "C:\glfw"
-
-          $libDir = if ("${{ matrix.c_compiler }}" -eq "cl") { "lib-vc2022" } else { "lib-mingw-w64" }
-
-          echo "CGO_CFLAGS=-IC:\glfw\include" >> $env:GITHUB_ENV
-          echo "CGO_LDFLAGS=-LC:\glfw\$libDir" >> $env:GITHUB_ENV
-
-      - name: Go tidy
-        run: go mod tidy
-
-      - name: Build tests
-        run: make tests
-
-  tests-bsd:
+  cross-build:
+    name: Cross-build ${{ matrix.goos }}/${{ matrix.goarch }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        bsd: [freebsd]
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Run Tests on FreeBSD
-        if: matrix.bsd == 'freebsd'
-        uses: vmactions/freebsd-vm@v1
-        with:
-          prepare: |
-            pkg install -y git go cmake gmake glfw pkgconf openal-soft
-          run: |
-            export GOFLAGS="-buildvcs=false"
-            go mod tidy
-            gmake tests
-
-  examples:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        build_type: [Debug]
-        c_compiler: [gcc, clang, cl]
-        exclude:
-          - os: windows-latest
-            c_compiler: gcc
-          - os: windows-latest
-            c_compiler: clang
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm
+          - goos: linux
+            goarch: arm64
+          - goos: linux
+            goarch: riscv64
+          - goos: freebsd
+            goarch: amd64
+          - goos: freebsd
+            goarch: arm64
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.23"
+          go-version-file: go.mod
 
-      - name: Update/Install Packages (Linux)
-        if: startsWith(matrix.os, 'ubuntu')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xorg-dev libasound2-dev
+      - name: Compile packages, tests, and examples
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: make build tests examples
 
-      - name: Install GLFW (Windows)
-        if: startsWith(matrix.os, 'windows')
-        shell: pwsh
-        run: |
-          $glfwVersion = "3.4"
-          Invoke-WebRequest -Uri "https://github.com/glfw/glfw/releases/download/$glfwVersion/glfw-$glfwVersion.bin.WIN64.zip" -OutFile "glfw.zip"
-          Expand-Archive -Path "glfw.zip" -DestinationPath "C:\glfw"
-
-          $libDir = if ("${{ matrix.c_compiler }}" -eq "cl") { "lib-vc2022" } else { "lib-mingw-w64" }
-
-          echo "CGO_CFLAGS=-IC:\glfw\include" >> $env:GITHUB_ENV
-          echo "CGO_LDFLAGS=-LC:\glfw\$libDir" >> $env:GITHUB_ENV
-
-      - name: Go tidy
-        run: go mod tidy
-
-      - name: Build examples
-        run: make examples
-
-  examples-bsd:
+  build-bsd:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        bsd: [freebsd]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
-      - name: Build Examples on FreeBSD
-        if: matrix.bsd == 'freebsd'
-        uses: vmactions/freebsd-vm@v1
+      - name: Build on FreeBSD
+        uses: vmactions/freebsd-vm@v1.6.0
         with:
           prepare: |
-            pkg install -y git go cmake gmake glfw pkgconf openal-soft
+            pkg install -y git go gmake
           run: |
             export GOFLAGS="-buildvcs=false"
-            go mod tidy
-            gmake examples
+            gmake ci

@@ -14,9 +14,18 @@ package vuelto
 
 import "vuelto.pp.ua/internal/event"
 
+type MouseButton = event.MouseButton
+
+const (
+	MouseLeft   = event.MouseLeft
+	MouseRight  = event.MouseRight
+	MouseMiddle = event.MouseMiddle
+)
+
 var (
-	Keys     = event.KeyMap
-	keyState = make(map[event.Key]bool)
+	Keys             = event.KeyMap
+	keyState         = make(map[event.Key]bool)
+	mouseButtonState = make(map[MouseButton]bool)
 )
 
 func (w *Window) KeyPressed(key event.Key) bool {
@@ -39,4 +48,24 @@ func (w *Window) KeyPressedOnce(key event.Key) bool {
 
 func (w *Window) MousePos() *Vector2D {
 	return NewVector2D(w.Event.MousePos())
+}
+
+func (w *Window) MousePressed(button MouseButton) bool {
+	return w.Event.MouseButton(int(button)) == event.PRESSED
+}
+
+func (w *Window) MouseReleased(button MouseButton) bool {
+	return w.Event.MouseButton(int(button)) == event.RELEASED
+}
+
+func (w *Window) MousePressedOnce(button MouseButton) bool {
+	if !w.MousePressed(button) {
+		mouseButtonState[button] = false
+		return false
+	}
+	if mouseButtonState[button] {
+		return false
+	}
+	mouseButtonState[button] = true
+	return true
 }

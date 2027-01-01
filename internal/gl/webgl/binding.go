@@ -54,11 +54,17 @@ var (
 	VERTEX_ARRAY         js.Value
 	DYNAMIC_DRAW         js.Value
 	LINES                js.Value
+	COMPILE_STATUS       js.Value
+	LINK_STATUS          js.Value
 )
 
-func InitWebGL() {
+func InitWebGL() error {
 	canvas = web.Document.GetElementById("vuelto")
-	gl = canvas.GetContext("webgl2").JSContext
+	ctx, err := canvas.GetContext("webgl2")
+	if err != nil {
+		return err
+	}
+	gl = ctx.JSContext
 
 	VERTEX_SHADER = gl.Get("VERTEX_SHADER")
 	FRAGMENT_SHADER = gl.Get("FRAGMENT_SHADER")
@@ -90,6 +96,10 @@ func InitWebGL() {
 	VERTEX_ARRAY = gl.Get("VERTEX_ARRAY")
 	DYNAMIC_DRAW = gl.Get("DYNAMIC_DRAW")
 	LINES = gl.Get("LINES")
+	COMPILE_STATUS = gl.Get("COMPILE_STATUS")
+	LINK_STATUS = gl.Get("LINK_STATUS")
+
+	return nil
 }
 
 func CreateShader(inputType js.Value) js.Value {
@@ -188,6 +198,10 @@ func Uniform1f(location js.Value, x float32) {
 	gl.Call("uniform1f", location, x)
 }
 
+func Uniform1i(location js.Value, x int32) {
+	gl.Call("uniform1i", location, x)
+}
+
 func Uniform2f(location js.Value, x, y float32) {
 	gl.Call("uniform2f", location, x, y)
 }
@@ -217,7 +231,11 @@ func GetShaderParameter(shader js.Value, pname js.Value) js.Value {
 }
 
 func GetShaderInfoLog(shader js.Value) string {
-	return gl.Call("getShaderInfoLog", shader).String()
+	info := gl.Call("getShaderInfoLog", shader)
+	if info.IsUndefined() || info.IsNull() {
+		return ""
+	}
+	return info.String()
 }
 
 func GetProgramParameter(program js.Value, pname js.Value) js.Value {
@@ -225,7 +243,11 @@ func GetProgramParameter(program js.Value, pname js.Value) js.Value {
 }
 
 func GetProgramInfoLog(program js.Value) string {
-	return gl.Call("getProgramInfoLog", program).String()
+	info := gl.Call("getProgramInfoLog", program)
+	if info.IsUndefined() || info.IsNull() {
+		return ""
+	}
+	return info.String()
 }
 
 func CreateTexture() js.Value {
@@ -318,8 +340,6 @@ func NewUint16ArrayFromInt32(input []int32) js.Value {
 
 func NewUint8Array(values []uint8) js.Value {
 	array := js.Global().Get("Uint8Array").New(len(values))
-	for i, v := range values {
-		array.SetIndex(i, v)
-	}
+	js.CopyBytesToJS(array, values)
 	return array
 }

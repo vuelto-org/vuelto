@@ -27,7 +27,13 @@ For example:
 ```go
 my2dVector := NewVector2D(20, 40) // { X: 20, Y: 40 }
 
-my3dVector := NewVector2D(20, 40, 10) // { X: 20, Y: 40, Z: 10 }
+my3dVector := NewVector3D(20, 40, 10) // { X: 20, Y: 40, Z: 10 }
+```
+
+Both constructors are generic and accept any integer or float type. They return pointers (`*Vector2D` / `*Vector3D`). You can get a 2D vector's coordinates as plain values with `Pos()`:
+
+```go
+x, y := my2dVector.Pos() // x = 20, y = 40
 ```
 
 Then, you can do math with them. For now we support adding and subtracting vectors. Basically, given two vectors:

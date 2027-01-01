@@ -15,14 +15,13 @@
 package gl
 
 import (
-	"errors"
 	"fmt"
+	"strings"
 	"syscall/js"
 
 	"vuelto.pp.ua/internal/font"
 	"vuelto.pp.ua/internal/gl/webgl"
 	"vuelto.pp.ua/internal/image"
-	"vuelto.pp.ua/internal/trita"
 )
 
 type Arguments struct {
@@ -69,20 +68,20 @@ var VBO = &Arguments{&webgl.ARRAY_BUFFER}
 var EBO = &Arguments{&webgl.ELEMENT_ARRAY_BUFFER}
 var VA = &Arguments{&webgl.VERTEX_ARRAY}
 
-func NewShader(shadertype any) (*Shader, error) {
+func NewShader(shaderType any) (*Shader, error) {
 	shader := &Shader{}
 
-	switch trita.YourType(shadertype) {
-	case trita.YourType(FragmentShader{}):
+	switch userShader := shaderType.(type) {
+	case FragmentShader:
 		shader.Type = webgl.FRAGMENT_SHADER
-		shader.DesktopShader = shadertype.(FragmentShader).DesktopShader
-		shader.WebShader = shadertype.(FragmentShader).WebShader
-	case trita.YourType(VertexShader{}):
+		shader.DesktopShader = userShader.DesktopShader
+		shader.WebShader = userShader.WebShader
+	case VertexShader:
 		shader.Type = webgl.VERTEX_SHADER
-		shader.DesktopShader = shadertype.(VertexShader).DesktopShader
-		shader.WebShader = shadertype.(VertexShader).WebShader
+		shader.DesktopShader = userShader.DesktopShader
+		shader.WebShader = userShader.WebShader
 	default:
-		return nil, errors.New("Failed to detect the shader type")
+		return nil, fmt.Errorf("detect shader type: unsupported shader type %T", shaderType)
 	}
 
 	shader.Shader = webgl.CreateShader(shader.Type)
@@ -93,6 +92,9 @@ func NewShader(shadertype any) (*Shader, error) {
 
 func (s *Shader) Compile() error {
 	webgl.CompileShader(s.Shader)
+	if !webgl.GetShaderParameter(s.Shader, webgl.COMPILE_STATUS).Bool() {
+		return fmt.Errorf("compile shader: %s", strings.TrimSpace(webgl.GetShaderInfoLog(s.Shader)))
+	}
 	return nil
 }
 
@@ -112,6 +114,9 @@ func (p *Program) Link() error {
 	webgl.AttachShader(p.Program, p.VertexShader)
 	webgl.AttachShader(p.Program, p.FragmentShader)
 	webgl.LinkProgram(p.Program)
+	if !webgl.GetProgramParameter(p.Program, webgl.LINK_STATUS).Bool() {
+		return fmt.Errorf("link program: %s", strings.TrimSpace(webgl.GetProgramInfoLog(p.Program)))
+	}
 	return nil
 }
 
@@ -128,9 +133,21 @@ func (p *Program) Delete() {
 }
 
 func (p *Program) UniformLocation(location string) (*Location, error) {
+	loc := webgl.GetUniformLocation(p.Program, location)
+	if loc.IsUndefined() || loc.IsNull() {
+		return nil, fmt.Errorf("uniform %q not found", location)
+	}
 	return &Location{
-		UniformLocation: webgl.GetUniformLocation(p.Program, location),
+		UniformLocation: loc,
 	}, nil
+}
+
+func (l *Location) SetBool(value bool) {
+	var uniformValue int32
+	if value {
+		uniformValue = 1
+	}
+	webgl.Uniform1i(l.UniformLocation, uniformValue)
 }
 
 func (l *Location) Set(arg ...float32) error {
@@ -144,7 +161,7 @@ func (l *Location) Set(arg ...float32) error {
 	case 4:
 		webgl.Uniform4f(l.UniformLocation, arg[0], arg[1], arg[2], arg[3])
 	default:
-		return errors.New("Unsupported uniform length")
+		return fmt.Errorf("unsupported uniform length %d", len(arg))
 	}
 	return nil
 }
@@ -179,7 +196,7 @@ func (b *Buffer) Bind(args ...*Arguments) error {
 		case EBO:
 			webgl.BindBuffer(webgl.ELEMENT_ARRAY_BUFFER, b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("bind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -195,7 +212,7 @@ func (b *Buffer) UnBind(args ...*Arguments) error {
 		case EBO:
 			webgl.BindBuffer(webgl.ELEMENT_ARRAY_BUFFER, js.Null())
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("unbind buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -220,7 +237,7 @@ func (b *Buffer) Delete(args ...*Arguments) error {
 		case EBO:
 			webgl.DeleteBuffer(b.Ebo)
 		default:
-			return fmt.Errorf("Unknown argument: %v", arg)
+			return fmt.Errorf("delete buffer: unknown argument %#v", arg)
 		}
 	}
 	return nil
@@ -240,15 +257,14 @@ func (t *Texture) UnBind() {
 }
 
 func (t *Texture) Configure(inputImage any, filter *Arguments) error {
-	switch trita.YourType(inputImage) {
-	case trita.YourType(&image.Image{}):
-		outputImage := inputImage.(*image.Image)
+
+	switch outputImage := inputImage.(type) {
+	case *image.Image:
 		webgl.TexImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, outputImage.Width, outputImage.Height, 0, webgl.RGBA, webgl.UNSIGNED_BYTE, outputImage.Texture)
-	case trita.YourType(&font.Font{}):
-		outputImage := inputImage.(*font.Font)
+	case *font.Font:
 		webgl.TexImage2D(webgl.TEXTURE_2D, 0, webgl.RGBA, outputImage.Widthbound, outputImage.Heightbound, 0, webgl.RGBA, webgl.UNSIGNED_BYTE, outputImage.Texture)
 	default:
-		return errors.New("Unknown texture type")
+		return fmt.Errorf("unknown texture type %T", inputImage)
 	}
 
 	webgl.TexParameteri(webgl.TEXTURE_2D, webgl.TEXTURE_MIN_FILTER, *filter.Arg)
@@ -314,6 +330,5 @@ func Viewport(x, y, width, height int) {
 }
 
 func Init() error {
-	webgl.InitWebGL()
-	return nil
+	return webgl.InitWebGL()
 }

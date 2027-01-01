@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vuelto demo</title>
+    <script>
+      if (new URLSearchParams(window.location.search).get("embed") !== "1") {
+        document.documentElement.classList.add("demo-shell-mode");
+      }
+    </script>
+    <script src="./wasm_exec.js"></script>
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <div id="demo-shell" class="demo-shell">
+      <header class="demo-topbar">
+        <a class="demo-back" href="./" aria-label="Back to demos">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>Back<span class="demo-back-extra"> to demos</span></span>
+        </a>
+        <a class="demo-brand-link" href="../" aria-label="Vuelto Game Engine home">
+          <span class="demo-brand">
+            <img src="../logo/banner-nobg.png" alt="Vuelto Game Engine" />
+          </span>
+        </a>
+        <div class="demo-controls">
+          <span id="demo-badge" class="demo-badge" hidden></span>
+          <button id="fullscreen-button" class="demo-icon-button" type="button" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+            <svg class="icon-expand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <svg class="icon-collapse" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+              <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+              <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+              <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <main class="demo-frame-wrap">
+        <div id="demo-frame" class="demo-frame">
+          <iframe id="demo-iframe" class="demo-iframe" title="Vuelto demo" allow="fullscreen; autoplay"></iframe>
+          <section id="shell-error" class="shell-error" hidden>
+            <h1 id="shell-error-title">No demo selected</h1>
+            <p>Choose one of the available browser demos:</p>
+            <nav id="shell-demo-list" class="shell-demo-list" aria-label="Available demos"></nav>
+          </section>
+        </div>
+      </main>
+    </div>
+    <main id="loading-screen" class="loading-screen">
+      <img src="../logo/banner-nobg.png" alt="Vuelto Game Engine" />
+      <div class="loading-status" role="status" aria-live="polite">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span id="loading-message">Loading demo…</span>
+      </div>
+    </main>
+    <script src="./demo.js"></script>
+  </body>
+</html>

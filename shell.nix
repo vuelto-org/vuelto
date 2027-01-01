@@ -2,8 +2,10 @@
 
 pkgs.mkShell {
   buildInputs = with pkgs; [
-    # Glfw stuff
+    # Glfw
     glfw
+
+    # X11
     libxi
     libX11
     libXext
@@ -12,14 +14,17 @@ pkgs.mkShell {
     libXxf86vm
     libXinerama
 
+    # Wayland
+    wayland
+    libxkbcommon
+
     # Build tools
     go
-    gcc
     gnumake
-    pkg-config
 
     # Graphics apis
     mesa
+    libX11
     libglvnd
     alsa-lib
 
@@ -28,8 +33,7 @@ pkgs.mkShell {
     pkgs.wasmserve
 
     # Used for Vuelto's website
-    python3Packages.mkdocs-material
-    python3Packages.mkdocs-redirects
+    zensical
     python3Packages.mike
 
     (pkgs.writeShellScriptBin "wasmtest" ''
@@ -47,6 +51,6 @@ pkgs.mkShell {
   '')
   ];
   shellHook = ''
-    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
+    export LD_LIBRARY_PATH="${pkgs.glfw}/lib:${pkgs.libX11}/lib:${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib:${pkgs.libglvnd}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"
   '';
 }

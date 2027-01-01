@@ -1,91 +1,41 @@
 <!-- markdownlint-disable md007 -->
 # 📅 Upcoming release
 
-# V1.3
+- [x] 1st Ring of the Window System
+    - [x] Linux C Wrapper
+        - [x] X11
+        - [x] Wayland
+    - [x] `Window.SetIcon` across GLFW, X11, Wayland, and Web
+    - [x] Restructure `internal/event` into backend subpackages
 
-- [x] Libraries
-    - [x] `VUELTO_GFLW_PATH` and `VUELTO_OPENGL_PATH` define the path to the libraries, overwrite the default
+- [x] Engine
+    - [x] First frame signal (`OnFirstFrame` and `vuelto:first-frame` web event)
+    - [x] Error handling improvements (error returns instead of `panic`/`log.Fatal` across `Draw()`, audio, GL, windowing, image, and font loaders)
+    - [x] Generic vectors (`Number` constraint) and removal of `internal/trita`
+    - [x] Frame pacing, pixelmap, audio, and WebGL/web backend fixes
+    - [x] Mouse button events across GLFW, X11, Wayland, and Web
 
-- [x] Website
-    - [x] Bring it up to date
-    - [x] Move most files from root to Website
-        - [x] Fix Readme links
+- [ ] GUI
+    - [x] Buttons
+    - [x] Text
+    - [x] Dedicated `ui` package (`Context`, `Element`, `Label`, `Button`, font loaders)
+    - [x] Layout anchors
+    - [ ] Text inputs
+    - [ ] Checkboxes and sliders
+    - [ ] Containers and basic layouts (padding, row/column)
+    - [ ] Styling and theming (borders, colors, text wrapping)
+    - [ ] Dynamic updates and element removal
 
-- [x] Rewrite to [PureGo](https://github.com/ebitengine/purego). That's it. This change by itself is large enough to take up a whole release 
-    - [x] OpenGL
-        - [x] Shader
-            - [x] CreateShader 
-            - [x] ShaderSource
-            - [x] Strs
-            - [x] CompileShader
-            - [x] GetShaderiv
-            - [x] GetShaderInfoLog
-            - [x] Str
-            - [x] DeleteShader
-        - [x] Program
-            - [x] CreateProgram
-            - [x] AttachShader
-            - [x] LinkProgram
-            - [x] GetProgramiv
-            - [x] GetProgramInfoLog
-            - [x] UseProgram
-            - [x] DeleteProgram
-            - [x] GetUniformLocation
-        - [x] Location
-            - [x] Uniform1f
-            - [x] Uniform2f
-            - [x] Uniform3f
-            - [x] Uniform4f
-        - [x] Buffer
-            - [x] GenVertexArrays
-            - [x] GenBuffers
-            - [x] Uint16ToInt32
-            - [x] BindVertexArray
-            - [x] BindBuffer
-            - [x] BufferData
-            - [x] Ptr
-            - [x] DeleteVertexArrays
-            - [x] DeleteBuffers
-        - [x] Texture
-            - [x] GenTextures
-            - [x] BindTexture
-            - [x] TexImage2D
-            - [x] TexParameteri
-            - [x] DeleteTextures
-        - [x] Vertex Attributes & Drawing
-            - [x] GetUniformiv
-            - [x] VertexAttribPointerWithOffset
-            - [x] EnableVertexAttribArray
-            - [x] DrawElements
-            - [x] DrawArrays
-        - [x] State & General
-            - [x] Clear
-            - [x] ClearColor
-            - [x] Enable
-            - [x] BlendFunc
-            - [x] Viewport
-            - [x] Init
+- [ ] Networking
+    - [ ] WebSockets
+    - [ ] WebTransport
 
-    - [x] GLFW
-        - [x] Initialization & Lifecycle
-            - [x] Init
-            - [x] Terminate
-        - [x] Window Creation & Hints
-            - [x] WindowHint
-            - [x] CreateWindow
-            - [x] DestroyWindow
-        - [x] Window Properties & Attributes
-            - [x] SetWindowAttrib
-            - [x] SetWindowOpacity
-            - [x] SetWindowTitle
-            - [x] SetWindowSize
-            - [x] GetWindowSize
-        - [x] Events & Callbacks
-            - [x] PollEvents
-            - [x] WindowShouldClose
-            - [x] SetFramebufferSizeCallback
-        - [x] Context & Buffers
-            - [x] MakeContextCurrent
-            - [x] DetachCurrentContext
-            - [x] SwapBuffers
+- [x] Website & Docs
+    - [x] Migrate from MkDocs to Zensical
+    - [x] Unified web demo runner with loading screens and rebuilt demos
+    - [x] Updated docs, tutorials, and changelog
 
+- [x] Tooling, Examples & Tests
+    - [x] Rebuilt test suites (`tests/rundown`, `tests/backend`, `internal/window/icon_test.go`)
+    - [x] New and expanded examples (`audio`, `events`, `pixelmap`, `ui`, `vectors`, `window`)
+    - [x] Updated `makefile`, `shell.nix`, and CI workflows (CGO-disabled, WASM, Linux/FreeBSD, X11/Wayland)

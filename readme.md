@@ -6,7 +6,7 @@
 
 [![GitHub last commit](https://img.shields.io/github/last-commit/vuelto-org/vuelto?style=for-the-badge)](https://github.com/vuelto-org/vuelto)
 [![License](https://img.shields.io/badge/license-VL--Cv1.1-blue?style=for-the-badge)](https://github.com/vuelto-org/license)
-[![CI Check](https://img.shields.io/github/actions/workflow/status/vuelto-org/vuelto/builds.yml?style=for-the-badge)](https://github.com/vuelto-org/vuelto/actions/workflows/ci_check.yml)
+[![CI Check](https://img.shields.io/github/actions/workflow/status/vuelto-org/vuelto/builds.yml?style=for-the-badge)](https://github.com/vuelto-org/vuelto/actions/workflows/builds.yml)
 [![Lines of code](https://www.aschey.tech/tokei/github/vuelto-org/vuelto?style=for-the-badge)](https://github.com/vuelto-org/vuelto)
 [![Powered By](https://img.shields.io/badge/powered_by-GL_3.3-blue?style=for-the-badge)](https://www.opengl.org/Documentation/Specs.html)
 [![Made in Ukraine](https://img.shields.io/badge/made_in-ukraine-ffd700.svg?labelColor=0057b7&style=for-the-badge)](https://beua.today)
@@ -50,17 +50,28 @@ go get vuelto.pp.ua@latest
 package main
 
 import (
+ "log"
+
  vuelto "vuelto.pp.ua/pkg"
 )
 
 func main() {
- w, _ := vuelto.NewWindow("Image Example - Vuelto", 800, 600, false)
+ w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, false, false)
+ if err != nil {
+  log.Fatal(err)
+ }
  ren := w.NewRenderer2D()
 
- image, _ := ren.LoadImage("test/image.png", 0, 0, 0.5, 0.5)
+ image, err := ren.LoadImage("test/image.png", 0, 0, 0.5, 0.5, nil)
+ if err != nil {
+  log.Fatal(err)
+ }
 
  for !w.Close() {
-  image.Draw()
+  ren.ClearColor([4]int{35, 40, 55, 255})
+  if err := image.Draw(); err != nil {
+   log.Fatal(err)
+  }
   w.Refresh()
  }
 }

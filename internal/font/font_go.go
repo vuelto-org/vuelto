@@ -16,12 +16,13 @@ package font
 
 import (
 	"embed"
+	"fmt"
 	"image"
 	"image/color"
 	"io"
-	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
@@ -36,49 +37,49 @@ type Font struct {
 	Widthbound, Heightbound int
 }
 
-func Load(width, height int, fontPath string, text string, size int, x, y float32) *Font {
+func Load(width, height int, fontPath string, text string, size float32) (*Font, error) {
 	fontBytes, err := os.ReadFile(fontPath)
 	if err != nil {
-		log.Fatalln("Failed to open font file:", err)
+		return nil, fmt.Errorf("read font file %q: %w", fontPath, err)
 	}
-	return createFontTexture(width, height, fontBytes, size, text, x, y)
+	return createFontTexture(width, height, fontBytes, size, text)
 }
 
-func LoadAsEmbed(width, height int, fs embed.FS, fontPath string, text string, size int, x, y float32) *Font {
+func LoadAsEmbed(width, height int, fs embed.FS, fontPath string, text string, size float32) (*Font, error) {
 	fontBytes, err := fs.ReadFile(fontPath)
 	if err != nil {
-		log.Fatalf("Failed to read embedded font '%s': %v", fontPath, err)
+		return nil, fmt.Errorf("read embedded font %q: %w", fontPath, err)
 	}
-	return createFontTexture(width, height, fontBytes, size, text, x, y)
+	return createFontTexture(width, height, fontBytes, size, text)
 }
 
-func LoadAsHTTP(width, height int, fontUrl, text string, size int, x, y float32) *Font {
-	if !(len(fontUrl) > 4 && (fontUrl[:7] == "http://" || fontUrl[:8] == "https://")) {
-		panic("LoadFontAsHTTP() only supports HTTP and HTTPS paths")
+func LoadAsHTTP(width, height int, fontUrl, text string, size float32) (*Font, error) {
+	if !strings.HasPrefix(fontUrl, "http://") && !strings.HasPrefix(fontUrl, "https://") {
+		return nil, fmt.Errorf("load font %q: only http:// and https:// URLs are supported", fontUrl)
 	}
 
 	resp, err := http.Get(fontUrl)
 	if err != nil {
-		log.Fatalf("Failed to fetch font '%s': %v", fontUrl, err)
+		return nil, fmt.Errorf("fetch font %q: %w", fontUrl, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Fatalf("Failed to fetch font '%s': status code %d", fontUrl, resp.StatusCode)
+		return nil, fmt.Errorf("fetch font %q: unexpected status %s", fontUrl, resp.Status)
 	}
 
 	fontBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Fatalf("Failed to read font data from '%s': %v", fontUrl, err)
+		return nil, fmt.Errorf("read font %q: %w", fontUrl, err)
 	}
 
-	return createFontTexture(width, height, fontBytes, size, text, x, y)
+	return createFontTexture(width, height, fontBytes, size, text)
 }
 
-func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x, y float32) *Font {
+func createFontTexture(w, h int, fontBytes []byte, fontSize float32, text string) (*Font, error) {
 	tt, err := opentype.Parse(fontBytes)
 	if err != nil {
-		log.Fatalf("failed to parse font: %v", err)
+		return nil, fmt.Errorf("parse font: %w", err)
 	}
 
 	face, err := opentype.NewFace(tt, &opentype.FaceOptions{
@@ -86,14 +87,14 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x,
 		DPI:     72,
 		Hinting: font.HintingFull,
 	})
-
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("create font face: %w", err)
 	}
 
 	fontBounds, _ := font.BoundString(face, text)
-	widthBounds := (fontBounds.Max.X - fontBounds.Min.X).Ceil() + 8
-	heightBounds := (fontBounds.Max.Y - fontBounds.Min.Y).Ceil() + 8
+	const padding = 4
+	widthBounds := (fontBounds.Max.X - fontBounds.Min.X).Ceil() + padding*2
+	heightBounds := (fontBounds.Max.Y - fontBounds.Min.Y).Ceil() + padding*2
 
 	img := image.NewRGBA(image.Rect(0, 0, widthBounds, heightBounds))
 
@@ -104,15 +105,15 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x,
 	}
 
 	drawer.Dot = fixed.Point26_6{
-		X: fixed.I(0),
-		Y: fixed.I(heightBounds),
+		X: fixed.I(padding) - fontBounds.Min.X,
+		Y: fixed.I(padding) - fontBounds.Min.Y,
 	}
 
 	drawer.DrawString(text)
 
 	rgbaImg := image.NewRGBA(img.Bounds())
-	for y := 0; y < heightBounds; y++ {
-		for x := 0; x < widthBounds; x++ {
+	for y := range heightBounds {
+		for x := range widthBounds {
 			rgbaImg.Set(x, heightBounds-1-y, img.At(x, y))
 		}
 	}
@@ -128,5 +129,5 @@ func createFontTexture(w, h int, fontBytes []byte, fontSize int, text string, x,
 		Height:      height,
 		Widthbound:  widthBounds,
 		Heightbound: heightBounds,
-	}
+	}, nil
 }

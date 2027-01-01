@@ -17,15 +17,16 @@ package image
 import (
 	"bytes"
 	"embed"
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
-	"log"
 	"net/http"
 	"os"
+	"strings"
 )
 
 type Image struct {
@@ -37,16 +38,16 @@ type Image struct {
 	Height int
 }
 
-func Load(imagePath string) *Image {
+func Load(imagePath string) (*Image, error) {
 	file, err := os.Open(imagePath)
 	if err != nil {
-		log.Fatalln("Failed to open image: ", err)
+		return nil, fmt.Errorf("open image %q: %w", imagePath, err)
 	}
 	defer file.Close()
 
 	img, _, err := image.Decode(file)
 	if err != nil {
-		log.Fatalln("Failed to decode image: ", err)
+		return nil, fmt.Errorf("decode image %q: %w", imagePath, err)
 	}
 
 	rgba := image.NewRGBA(img.Bounds())
@@ -57,45 +58,45 @@ func Load(imagePath string) *Image {
 		RGBA:    rgba,
 		Width:   rgba.Rect.Size().X,
 		Height:  rgba.Rect.Size().Y,
-	}
+	}, nil
 }
 
-func LoadAsEmbed(fs embed.FS, imagePath string) *Image {
+func LoadAsEmbed(fs embed.FS, imagePath string) (*Image, error) {
 	imgFile, err := fs.ReadFile(imagePath)
 	if err != nil {
-		log.Fatalf("failed to read embedded image '%s': %v", imagePath, err)
+		return nil, fmt.Errorf("read embedded image %q: %w", imagePath, err)
 	}
 
 	return LoadImage(imgFile, imagePath)
 }
 
-func LoadAsHTTP(imageUrl string) *Image {
-	if !(len(imageUrl) > 4 && (imageUrl[:7] == "http://" || imageUrl[:8] == "https://")) {
-		panic("Load() only supports HTTP and HTTPS paths in web assembly")
+func LoadAsHTTP(imageUrl string) (*Image, error) {
+	if !strings.HasPrefix(imageUrl, "http://") && !strings.HasPrefix(imageUrl, "https://") {
+		return nil, fmt.Errorf("load image %q: only http:// and https:// URLs are supported", imageUrl)
 	}
 
 	resp, err := http.Get(imageUrl)
 	if err != nil {
-		log.Fatalf("failed to fetch image '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("fetch image %q: %w", imageUrl, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Fatalf("failed to fetch image '%s': status code %d", imageUrl, resp.StatusCode)
+		return nil, fmt.Errorf("fetch image %q: unexpected status %s", imageUrl, resp.Status)
 	}
 
 	imgData, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Fatalf("failed to read image data from '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("read image %q: %w", imageUrl, err)
 	}
 
 	return LoadImage(imgData, imageUrl)
 }
 
-func LoadImage(imgData []byte, imageUrl string) *Image {
+func LoadImage(imgData []byte, imageUrl string) (*Image, error) {
 	img, _, err := image.Decode(bytes.NewReader(imgData))
 	if err != nil {
-		log.Fatalf("failed to decode image '%s': %v", imageUrl, err)
+		return nil, fmt.Errorf("decode image %q: %w", imageUrl, err)
 	}
 
 	rgbaImg, ok := img.(*image.RGBA)
@@ -115,10 +116,14 @@ func LoadImage(imgData []byte, imageUrl string) *Image {
 		Texture: rgbaImg.Pix,
 		Width:   rgbaImg.Bounds().Dx(),
 		Height:  rgbaImg.Bounds().Dy(),
-	}
+	}, nil
 }
 
-func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
+func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) (*Image, error) {
+	if width <= 0 || height <= 0 {
+		return nil, fmt.Errorf("build pixelmap texture: invalid dimensions %dx%d", width, height)
+	}
+
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 
 	for x, col := range pixels {
@@ -135,7 +140,7 @@ func LoadPixelmap(pixels map[int]map[int][4]int, width, height int) *Image {
 		Texture: img.Pix,
 		Width:   img.Rect.Size().X,
 		Height:  img.Rect.Size().Y,
-	}
+	}, nil
 }
 
 func LoadRGBA(img *image.RGBA) *Image {

@@ -1,10 +1,11 @@
-// This works in the web too! This is because of the images being embedded!
+// This works in the web too! This is because of the images being embedded / loaded from http!
 package main
 
 import (
 	"embed"
 	"log"
 
+	exampleicon "vuelto.pp.ua/examples/internal/exampleicon"
 	vuelto "vuelto.pp.ua/pkg"
 )
 
@@ -12,10 +13,11 @@ import (
 var embeddedFiles embed.FS
 
 func main() {
-	w, err := vuelto.NewWindow("Image Example - Vuelto", 800, 600, true, false)
+	w, err := vuelto.NewWindow("Web Example - Vuelto", 800, 600, true, false)
 	if err != nil {
 		log.Fatalln(err)
 	}
+	w.SetIcon(exampleicon.Image())
 
 	ren := w.NewRenderer2D()
 
@@ -63,15 +65,29 @@ func main() {
 
 	for !w.Close() {
 		ren.ClearColor([4]int{100, 100, 100, 255})
-		ren.DrawLine(-0.9, -0.9, 0.9, -0.9, [4]int{10, 145, 245, 255})
+		if err := ren.DrawLine(-0.9, -0.9, 0.9, -0.9, [4]int{10, 145, 245, 255}); err != nil {
+			log.Fatal(err)
+		}
 
-		rect.Draw()
-		rect2.Draw()
-		line.Draw()
+		if err := rect.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := rect2.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := line.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 
-		imageOne.Draw()
-		imageTwo.Draw()
-		imageThree.Draw()
+		if err := imageOne.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := imageTwo.Draw(); err != nil {
+			log.Fatalln(err)
+		}
+		if err := imageThree.Draw(); err != nil {
+			log.Fatalln(err)
+		}
 		w.Refresh()
 	}
 }

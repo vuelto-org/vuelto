@@ -56,6 +56,12 @@ type Window struct {
 	resizeCallbackPtr uintptr
 }
 
+type Image struct {
+	Width  int32
+	Height int32
+	Pixels *uint8
+}
+
 var (
 	cInit                       func() int32
 	cTerminate                  func()
@@ -65,6 +71,7 @@ var (
 	cSetWindowAttrib            func(window uintptr, attrib, value int32)
 	cSetWindowOpacity           func(window uintptr, opacity float32)
 	cSetWindowTitle             func(window uintptr, title *uint8)
+	cSetWindowIcon              func(window uintptr, count int32, images *Image)
 	cSetWindowSize              func(window uintptr, width, height int32)
 	cGetWindowSize              func(window uintptr, width, height *int32)
 	cGetFramebufferSize         func(window uintptr, width, height *int32)
@@ -75,6 +82,7 @@ var (
 	cSetFramebufferSizeCallback func(window uintptr, cbfun uintptr) uintptr
 	cSetInputMode               func(window uintptr, mode, value int32)
 	cGetKey                     func(window uintptr, key int32) int32
+	cGetMouseButton             func(window uintptr, button int32) int32
 	cGetCursorPos               func(window uintptr, xpos, ypos *float64)
 	cGetError                   func(description **uint8) int32
 )
@@ -104,7 +112,7 @@ func getGlfwLibrary() (string, error) {
 	case "windows":
 		return "glfw3.dll", nil
 	default:
-		panic(fmt.Errorf("GOOS=%s is not supported", runtime.GOOS))
+		return "", fmt.Errorf("GOOS=%s is not supported", runtime.GOOS)
 	}
 }
 
@@ -117,12 +125,12 @@ func Init() error {
 
 	library, err := getGlfwLibrary()
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	libGLFW, err := openLibrary(library)
 	if err != nil {
-		return fmt.Errorf("Failed to load GLFW library: %w", err)
+		return fmt.Errorf("failed to load GLFW library: %w", err)
 	}
 
 	purego.RegisterLibFunc(&cInit, libGLFW, "glfwInit")
@@ -133,6 +141,7 @@ func Init() error {
 	purego.RegisterLibFunc(&cSetWindowAttrib, libGLFW, "glfwSetWindowAttrib")
 	purego.RegisterLibFunc(&cSetWindowOpacity, libGLFW, "glfwSetWindowOpacity")
 	purego.RegisterLibFunc(&cSetWindowTitle, libGLFW, "glfwSetWindowTitle")
+	purego.RegisterLibFunc(&cSetWindowIcon, libGLFW, "glfwSetWindowIcon")
 	purego.RegisterLibFunc(&cSetWindowSize, libGLFW, "glfwSetWindowSize")
 	purego.RegisterLibFunc(&cGetWindowSize, libGLFW, "glfwGetWindowSize")
 	purego.RegisterLibFunc(&cGetFramebufferSize, libGLFW, "glfwGetFramebufferSize")
@@ -143,12 +152,13 @@ func Init() error {
 	purego.RegisterLibFunc(&cSetFramebufferSizeCallback, libGLFW, "glfwSetFramebufferSizeCallback")
 	purego.RegisterLibFunc(&cSetInputMode, libGLFW, "glfwSetInputMode")
 	purego.RegisterLibFunc(&cGetKey, libGLFW, "glfwGetKey")
+	purego.RegisterLibFunc(&cGetMouseButton, libGLFW, "glfwGetMouseButton")
 	purego.RegisterLibFunc(&cGetCursorPos, libGLFW, "glfwGetCursorPos")
 	purego.RegisterLibFunc(&cGetError, libGLFW, "glfwGetError")
 
 	runtime.LockOSThread()
 	if cInit() == False {
-		return fmt.Errorf("Failed to initialize GLFW")
+		return fmt.Errorf("failed to initialize GLFW")
 	}
 	initialized = true
 	return nil
@@ -187,13 +197,13 @@ func WindowHint(hint, value int) {
 
 func CreateWindow(width, height int, title string, monitor, share uintptr) (*Window, error) {
 	if cCreateWindow == nil {
-		return nil, fmt.Errorf("GLFW not initialized")
+		return nil, fmt.Errorf("GLFW is not initialized")
 	}
 
 	handle := cCreateWindow(int32(width), int32(height), Str(title), monitor, share)
 	if handle == 0 {
 		code, msg := GetError()
-		return nil, fmt.Errorf("Failed to create GLFW window: code %d (%s)", code, msg)
+		return nil, fmt.Errorf("failed to create GLFW window: %s (code %d)", msg, code)
 	}
 
 	return &Window{handle: handle}, nil
@@ -254,6 +264,15 @@ func (w *Window) SetTitle(title string) {
 	}
 }
 
+func (w *Window) SetIcon(width, height int, pixels []byte) {
+	maxInt32 := int(^uint32(0) >> 1)
+	if cSetWindowIcon == nil || w.handle == 0 || width <= 0 || height <= 0 || width > maxInt32 || height > maxInt32 || len(pixels) == 0 {
+		return
+	}
+	img := Image{Width: int32(width), Height: int32(height), Pixels: &pixels[0]}
+	cSetWindowIcon(w.handle, 1, &img)
+}
+
 func (w *Window) SetSize(width, height int) {
 	if cSetWindowSize != nil {
 		cSetWindowSize(w.handle, int32(width), int32(height))
@@ -288,6 +307,13 @@ func (w *Window) SetInputMode(mode InputMode, value int) {
 func (w *Window) GetKey(key Key) Action {
 	if cGetKey != nil {
 		return Action(cGetKey(w.handle, int32(key)))
+	}
+	return Release
+}
+
+func (w *Window) GetMouseButton(button int) Action {
+	if cGetMouseButton != nil {
+		return Action(cGetMouseButton(w.handle, int32(button)))
 	}
 	return Release
 }

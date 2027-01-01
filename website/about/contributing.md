@@ -34,9 +34,9 @@ Extras:
 git clone https://github.com/<your_username>/vuelto.git
 ```
 
-- Change the branch to the dev branch to follow rule \#1:
+- Change to the `latest` branch to follow rule \#1:
 ```bash
-git checkout dev
+git checkout latest
 ```
 
 - Run `go mod tidy` to install all the packages.
