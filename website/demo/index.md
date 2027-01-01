@@ -13,7 +13,7 @@ Hey and welcome to the demo section! Here you can find browser-compatible exampl
 - [Shapes example](runner.html?demo=shapes)
 - [Images example](runner.html?demo=images)
 - [Web example](runner.html?demo=web)
-- [Fonts example](runner.html?demo=fonts)
+- [UI example](runner.html?demo=ui)
 - [Events example](runner.html?demo=events)
 - [Pixelmap example](runner.html?demo=pixelmap)
 - [Vectors example](runner.html?demo=vectors)

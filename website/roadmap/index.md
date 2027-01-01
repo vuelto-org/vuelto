@@ -13,12 +13,18 @@
     - [x] Error handling improvements (error returns instead of `panic`/`log.Fatal` across `Draw()`, audio, GL, windowing, image, and font loaders)
     - [x] Generic vectors (`Number` constraint) and removal of `internal/trita`
     - [x] Frame pacing, pixelmap, audio, and WebGL/web backend fixes
+    - [x] Mouse button events across GLFW, X11, Wayland, and Web
 
 - [ ] GUI
-    - [ ] Buttons
+    - [x] Buttons
     - [x] Text
-    - [x] Dedicated `ui` package (`Context`, `Element`, `Label`, font loaders)
+    - [x] Dedicated `ui` package (`Context`, `Element`, `Label`, `Button`, font loaders)
     - [x] Layout anchors
+    - [ ] Text inputs
+    - [ ] Checkboxes and sliders
+    - [ ] Containers and basic layouts (padding, row/column)
+    - [ ] Styling and theming (borders, colors, text wrapping)
+    - [ ] Dynamic updates and element removal
 
 - [ ] Networking
     - [ ] WebSockets
@@ -31,5 +37,5 @@
 
 - [x] Tooling, Examples & Tests
     - [x] Rebuilt test suites (`tests/rundown`, `tests/backend`, `internal/window/icon_test.go`)
-    - [x] New and expanded examples (`audio`, `events`, `pixelmap`, `vectors`, `window`)
+    - [x] New and expanded examples (`audio`, `events`, `pixelmap`, `ui`, `vectors`, `window`)
     - [x] Updated `makefile`, `shell.nix`, and CI workflows (CGO-disabled, WASM, Linux/FreeBSD, X11/Wayland)

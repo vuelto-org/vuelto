@@ -201,7 +201,7 @@ func main() {
 		coordinates ui.Coordinates
 	}{
 		{
-			label: ui.Label{Text: "Vuelto pkg + ui rundown", Size: 22, Font: fontPath},
+			label: ui.Label{Text: "Vuelto pkg + ui rundown", Size: 22, File: fontPath},
 			coordinates: ui.Coordinates{
 				Coordinates: *vuelto.NewVector2D(-0.96, 0.94),
 				Size:        *vuelto.NewVector2D(0.5, 0.1),
@@ -209,28 +209,28 @@ func main() {
 			},
 		},
 		{
-			label: ui.Label{Text: "FontPath / left-top", Size: 18, Font: ui.FontPath{Path: fontPath}},
+			label: ui.Label{Text: "FontPath / left-top", Size: 18, File: ui.FontPath{Path: fontPath}},
 			coordinates: ui.Coordinates{
 				Coordinates: *vuelto.NewVector2D(0.04, 0.09),
 				Anchor:      ui.AnchorLeftTop,
 			},
 		},
 		{
-			label: ui.Label{Text: "FontEmbed / right-top", Size: 18, Font: ui.FontEmbed{Filesystem: assets, Font: "assets/goregular.ttf"}},
+			label: ui.Label{Text: "FontEmbed / right-top", Size: 18, File: ui.FontEmbed{Filesystem: assets, Font: "assets/goregular.ttf"}},
 			coordinates: ui.Coordinates{
 				Coordinates: *vuelto.NewVector2D(0.04, 0.09),
 				Anchor:      ui.AnchorRightTop,
 			},
 		},
 		{
-			label: ui.Label{Text: "FontHTTP / left-bottom", Size: 18, Font: ui.FontHTTP{Url: assetURL + "/goregular.ttf"}},
+			label: ui.Label{Text: "FontHTTP / left-bottom", Size: 18, File: ui.FontHTTP{Url: assetURL + "/goregular.ttf"}},
 			coordinates: ui.Coordinates{
 				Coordinates: *vuelto.NewVector2D(0.04, 0.09),
 				Anchor:      ui.AnchorLeftBottom,
 			},
 		},
 		{
-			label: ui.Label{Text: "string font / right-bottom", Size: 18, Font: fontPath},
+			label: ui.Label{Text: "string font / right-bottom", Size: 18, File: fontPath},
 			coordinates: ui.Coordinates{
 				Coordinates: *vuelto.NewVector2D(0.04, 0.09),
 				Anchor:      ui.AnchorRightBottom,
@@ -246,7 +246,7 @@ func main() {
 		"R resize | M title | W size | F FPS | I image | D draw",
 		"Space input | S play audio | T stop | close either window to quit",
 	} {
-		if err := context.NewElement(ui.Label{Text: text, Size: 14, Font: ui.FontPath{Path: fontPath}}, ui.Coordinates{
+		if err := context.NewElement(ui.Label{Text: text, Size: 14, File: ui.FontPath{Path: fontPath}}, ui.Coordinates{
 			Coordinates: *vuelto.NewVector2D(-0.96, 0.78-float32(index)*0.07),
 		}); err != nil {
 			log.Fatal(err)
@@ -254,6 +254,51 @@ func main() {
 	}
 	if err := context.NewElement(struct{}{}, ui.Coordinates{}); err == nil {
 		log.Fatal("UI accepted an unsupported element type")
+	}
+	if err := context.NewElement((*ui.Button)(nil), ui.Coordinates{}); err == nil {
+		log.Fatal("UI accepted a nil *ui.Button")
+	}
+	if err := context.NewElement(ui.Button{}, ui.Coordinates{}); err == nil {
+		log.Fatal("UI accepted a zero-sized ui.Button without a label")
+	}
+
+	buttonClicks := 0
+	immediateDraw := false
+	rundownButton := &ui.Button{
+		Size:         vuelto.NewVector2D(0.46, 0.14),
+		Color:        [4]int{65, 110, 170, 255},
+		HoverColor:   [4]int{85, 135, 200, 255},
+		PressedColor: [4]int{45, 80, 130, 255},
+		Label: &ui.Label{
+			Text: "Toggle Draw (Button)",
+			Size: 16,
+			File: ui.FontEmbed{Filesystem: assets, Font: "assets/goregular.ttf"},
+		},
+		OnClick: func() {
+			buttonClicks++
+			immediateDraw = true
+			log.Printf("UI button clicked (%d)", buttonClicks)
+		},
+	}
+	if err := context.NewElement(rundownButton, ui.Coordinates{
+		Coordinates: *vuelto.NewVector2D(0.32, 0.42),
+	}); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := context.NewElement(ui.Button{
+		Label: &ui.Label{
+			Text: "Auto-sized Button",
+			Size: 16,
+			File: fontPath,
+		},
+		OnClick: func() {
+			log.Println("auto-sized UI button clicked")
+		},
+	}, ui.Coordinates{
+		Coordinates: *vuelto.NewVector2D(0.32, 0.18),
+	}); err != nil {
+		log.Fatal(err)
 	}
 
 	audio, err := vuelto.OpenAudioFile(audioPath)
@@ -283,7 +328,6 @@ func main() {
 	imageLarge := false
 	spaceHeld := false
 	playing := false
-	immediateDraw := false
 	pressedKeys := make(map[string]bool, len(vuelto.Keys))
 	for !window.Close() && !previewWindow.Close() {
 		renderer.ClearColor([4]int{18, 24, 36, 255})
@@ -366,6 +410,21 @@ func main() {
 		if window.KeyReleased(vuelto.Keys["Space"]) {
 			spaceHeld = false
 			log.Println("button released: Space")
+		}
+		if window.MousePressedOnce(vuelto.MouseLeft) {
+			log.Println("mouse pressed: Left")
+		}
+		if window.MousePressedOnce(vuelto.MouseRight) {
+			log.Println("mouse pressed: Right")
+		}
+		if window.MousePressedOnce(vuelto.MouseMiddle) {
+			log.Println("mouse pressed: Middle")
+		}
+		_ = window.MouseReleased(vuelto.MouseLeft)
+		_ = rundownButton.Hovered()
+		_ = rundownButton.Pressed()
+		if rundownButton.Clicked() {
+			log.Println("rundownButton.Clicked() reported true")
 		}
 		select {
 		case <-audio.Done:

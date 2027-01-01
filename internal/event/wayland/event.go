@@ -78,3 +78,10 @@ func (e *Event) MousePos() (float32, float32) {
 	x, y := e.Window.CursorPosition()
 	return float32(x), float32(y)
 }
+
+func (e *Event) MouseButton(button int) State {
+	if e.Window != nil && e.Window.MouseButtonDown(button) {
+		return PRESSED
+	}
+	return RELEASED
+}

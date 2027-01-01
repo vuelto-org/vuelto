@@ -35,37 +35,51 @@ type FontPath struct {
 	Path string
 }
 
-type Font struct {
-	size float32
-	text string
-	file any
+type Label struct {
+	Size float32
+	Text string
+	File any
 
 	coordinates *vuelto.Vector2D
 	shapeSize   *vuelto.Vector2D
 	anchor      Anchor
 
-	buffer  *gl.Buffer
-	texture *gl.Texture
-	indices []uint16
-	program *gl.Program
+	buffer   *gl.Buffer
+	texture  *gl.Texture
+	indices  []uint16
+	program  *gl.Program
+	vertices [20]float32
+	lastPos  vuelto.Vector2D
 
 	context *Context
 }
 
-func (f *Font) loadFont() error {
+func texturedQuadVertices(pos, size vuelto.Vector2D) [20]float32 {
+	x, y := pos.Pos()
+	w, h := size.Pos()
+	return [20]float32{
+		x, y, 0.0, 0.0, 1.0,
+		x, y - h, 0.0, 0.0, 0.0,
+		x + w, y - h, 0.0, 1.0, 0.0,
+		x + w, y, 0.0, 1.0, 1.0,
+	}
+}
+
+func (f *Label) loadFont() error {
 	var file *font.Font
 	var err error
-	switch fontFile := f.file.(type) {
+	winW, winH := f.context.Window.Width, f.context.Window.Height
+	switch fontFile := f.File.(type) {
 	case string:
-		file, err = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile, f.text, f.size)
+		file, err = font.Load(winW, winH, fontFile, f.Text, f.Size)
 	case FontPath:
-		file, err = font.Load(f.context.Window.Width, f.context.Window.Height, fontFile.Path, f.text, f.size)
+		file, err = font.Load(winW, winH, fontFile.Path, f.Text, f.Size)
 	case FontEmbed:
-		file, err = font.LoadAsEmbed(f.context.Window.Width, f.context.Window.Height, fontFile.Filesystem, fontFile.Font, f.text, f.size)
+		file, err = font.LoadAsEmbed(winW, winH, fontFile.Filesystem, fontFile.Font, f.Text, f.Size)
 	case FontHTTP:
-		file, err = font.LoadAsHTTP(f.context.Window.Width, f.context.Window.Height, fontFile.Url, f.text, f.size)
+		file, err = font.LoadAsHTTP(winW, winH, fontFile.Url, f.Text, f.Size)
 	default:
-		return fmt.Errorf("ui.Font.loadFont: unsupported source type %T (expected string, FontPath, FontEmbed, or FontHTTP)", f.file)
+		return fmt.Errorf("ui.Font.loadFont: unsupported source type %T (expected string, FontPath, FontEmbed, or FontHTTP)", f.File)
 	}
 	if err != nil {
 		return fmt.Errorf("ui.Font.loadFont: load source: %w", err)
@@ -104,6 +118,7 @@ func (f *Font) loadFont() error {
 		return fmt.Errorf("ui.Font.loadFont: link shader program: %w", err)
 	}
 	program.Use()
+	defer program.UnUse()
 
 	cleanup := true
 	defer func() {
@@ -140,20 +155,14 @@ func (f *Font) loadFont() error {
 	}
 	texture.UnBind()
 
-	position := (Coordinates{
+	size := vuelto.Vector2D{X: file.Width, Y: file.Height}
+	pos := (Coordinates{
 		Coordinates: *f.coordinates,
 		Anchor:      f.anchor,
-	}).position(*vuelto.NewVector2D(file.Width, file.Height))
-	x, y := position.Pos()
+	}).position(size)
+	vertices := texturedQuadVertices(pos, size)
 
-	vertices := []float32{
-		x, y, 0.0, 0.0, 1.0,
-		x, y - file.Height, 0.0, 0.0, 0.0,
-		x + file.Width, y - file.Height, 0.0, 1.0, 0.0,
-		x + file.Width, y, 0.0, 1.0, 1.0,
-	}
-
-	buffer := gl.GenBuffers(vertices, indices)
+	buffer := gl.GenBuffers(vertices[:], indices)
 	if err := buffer.Bind(gl.VA, gl.VBO, gl.EBO); err != nil {
 		texture.Delete()
 		return fmt.Errorf("ui.Font.loadFont: %w", err)
@@ -161,37 +170,36 @@ func (f *Font) loadFont() error {
 
 	buffer.Data()
 	gl.SetupVertexAttrib(program)
+	_ = buffer.UnBind(gl.VA, gl.VBO, gl.EBO)
 	cleanup = false
 
 	f.buffer = buffer
 	f.texture = texture
 	f.indices = indices
 	f.program = program
+	f.vertices = vertices
+	f.lastPos = pos
 	f.shapeSize = vuelto.NewVector2D(file.Width, file.Height)
 
 	return nil
 }
 
-func (f *Font) draw() {
+func (f *Label) draw() {
 	f.context.Renderer.Window.SetCurrent()
 
-	width, height := f.shapeSize.Pos()
-	position := (Coordinates{
+	size := *f.shapeSize
+	pos := (Coordinates{
 		Coordinates: *f.coordinates,
 		Anchor:      f.anchor,
-	}).position(*f.shapeSize)
-	x, y := position.Pos()
-
-	vertices := []float32{
-		x, y, 0.0, 0.0, 1.0,
-		x, y - height, 0.0, 0.0, 0.0,
-		x + width, y - height, 0.0, 1.0, 0.0,
-		x + width, y, 0.0, 1.0, 1.0,
-	}
+	}).position(size)
 
 	f.program.Use()
 	f.buffer.Bind(gl.VA, gl.VBO, gl.EBO)
-	f.buffer.Update(vertices)
+	if pos != f.lastPos {
+		f.vertices = texturedQuadVertices(pos, size)
+		f.buffer.Update(f.vertices[:])
+		f.lastPos = pos
+	}
 
 	f.texture.Bind()
 	gl.DrawElements(f.indices)

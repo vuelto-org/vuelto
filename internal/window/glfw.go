@@ -117,6 +117,10 @@ func (w *Window) SetSize(width, height int) {
 	w.GlfwWindow.SetSize(width, height)
 }
 
+func (w *Window) MouseButtonDown(button int) bool {
+	return w.GlfwWindow.GetMouseButton(button) == glfw.Press
+}
+
 func (w *Window) GetSize() (int, int) {
 	return w.GlfwWindow.GetSize()
 }

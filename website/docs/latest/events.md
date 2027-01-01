@@ -37,6 +37,18 @@ All of these keys are stored in a map:
 vuelto.Keys["<Key-here>"]
 ```
 
+Mouse buttons are represented by the `MouseButton` type and these constants:
+
+```go
+type MouseButton = event.MouseButton
+
+const (
+	MouseLeft   = event.MouseLeft
+	MouseRight  = event.MouseRight
+	MouseMiddle = event.MouseMiddle
+)
+```
+
 ## ℹ️ Usage
 
 For now you have the ability to detect key press and key release, with `KeyPressed()`, `KeyReleased()` and `KeyPressedOnce()`. All these functions take a key name (as shown above) as a unique argument, and return a boolean indicating the status.
@@ -71,3 +83,19 @@ pos.Pos() // 20, 30
     pos.Pos() returns two values, X and Y.
 
 Unlike key press events, this value does not constantly change, it gives the exact value for the moment of the call. Use loops if you constantly need the value.
+
+For mouse buttons, you can use `MousePressed()`, `MouseReleased()`, and `MousePressedOnce()`, passing `vuelto.MouseLeft`, `vuelto.MouseRight`, or `vuelto.MouseMiddle`:
+
+```go
+if window.MousePressed(vuelto.MouseLeft) {
+	// Runs while the left mouse button is held down
+}
+
+if window.MousePressedOnce(vuelto.MouseRight) {
+	// Runs once when the right mouse button is pressed
+}
+
+if window.MouseReleased(vuelto.MouseMiddle) {
+	// Runs while the middle mouse button is not pressed
+}
+```

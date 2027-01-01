@@ -6,6 +6,8 @@
 ### Breaking changes
 
 - Moved UI/font rendering out of `pkg` into a new `ui` package (`UIRenderer` and `Window.NewUIRenderer()` were removed; fonts are now created through `ui.NewUIContext(...)` and `Context.NewElement(...)` with `ui.Label`, `ui.Coordinates`, and anchors).
+- Renamed `ui.Label.Font` to `ui.Label.File` and removed `ui/components.go`.
+- Replaced `examples/fonts` and the `fonts` web demo with `examples/ui` and the `ui` web demo.
 - `AudioPlayer.Start()`, `AudioPlayer.Stop()`, and `AudioPlayer.Close()` now return an `error` to surface speaker initialization, stream rewind, and file close failures.
 - `Image.Draw()`, `Line.Draw()`, `Rect.Draw()`, and `Pixelmap.Draw()` now return an `error` instead of silently ignoring OpenGL buffer or texture errors.
 
@@ -16,7 +18,11 @@
 - Added `Window.SetIcon(image.Image)` across GLFW, X11 (`_NET_WM_ICON`), Wayland (`xdg_toplevel_icon_v1`), and Web (PNG data-URL favicon).
 - Added `Window.OnFirstFrame(func(*Window))` and the one-time browser `vuelto:first-frame` `CustomEvent` dispatched after the first presented frame.
 - Added the initial `ui` package with `Context`, `Element`, `Label`, `FontPath`/`FontEmbed`/`FontHTTP`, and layout anchors (`AnchorNone`, `AnchorLeftTop`, `AnchorRightTop`, `AnchorLeftBottom`, `AnchorRightBottom`).
-- Added new runnable examples (`audio`, `events`, `pixelmap`, `vectors`, `window`), expanded existing examples, and added shared example icon assets.
+- Added mouse button input support across GLFW, X11, Wayland, and Web (`MouseButton`, `MouseLeft`, `MouseRight`, `MouseMiddle`, `Window.MousePressed`, `Window.MouseReleased`, `Window.MousePressedOnce`).
+- Added `ui.Button` with `Size`, `Label`, `Color`, `HoverColor`, `PressedColor`, `OnClick`, `Hovered()`, `Pressed()`, `Clicked()`, auto-sizing, centered labels, and derived hover/pressed colors.
+- Added pointer support (`*ui.Label`, `*ui.Button`) and validation in `ui.Context.NewElement` (rejecting `nil` pointers and zero-sized buttons without a label).
+- Added `website/docs/latest/ui.md` user documentation for the `ui` package.
+- Added new runnable examples (`audio`, `events`, `pixelmap`, `ui`, `vectors`, `window`), expanded existing examples, and added shared example icon assets.
 - Added rebuilt `tests/rundown` and `tests/backend` tests plus `internal/window/icon_test.go`.
 - Added `makefile` targets for `ci`, `build`, `wasm`, `demo`, `build-x11`, `build-wayland`, and `format`.
 - Added loading screens and a unified responsive runner (`website/demo/runner.html`, `demo.css`, `demo.js`) for the web demos.
@@ -34,6 +40,9 @@
 - Added WebGL shader compilation (`COMPILE_STATUS`), program linking (`LINK_STATUS`), and uniform lookup null-checks in `internal/gl/webgl.go`.
 - Extracted shared shader compilation/linking into `compileProgram` in `pkg/renderer.go`, wrapped errors with `%w` across `pkg`, `ui`, `internal/image`, and `internal/font`, and normalized internal OpenGL/WebGL error messages.
 - Updated `examples` and `tests` for error-returning `Draw()`, `AudioPlayer.Stop()`, `AudioPlayer.Close()`, and `font.Load()`.
+- Cached element vertex arrays and last bounds on `ui.Label` and `ui.Button` to avoid unnecessary per-frame allocations and buffer uploads.
+- Replaced Wayland mouse button map tracking with a bitmask and validated button indices before querying pointer state on X11.
+- Updated `tests/backend` and `tests/rundown` to cover mouse button events and `ui.Button`, and updated website `events`, `ui`, navigation, roadmap, and changelog docs.
 - Updated dependencies: `golang.org/x/image` (`0.48.0` -> `0.49.0`), `golang.org/x/sys` (`0.50.0` -> `0.51.0`), and `golang.org/x/text` (`0.44.0` -> `0.45.0`).
 - Removed the legacy test files (`tests/backend/test.go`, `tests/backend2`, `tests/fps`, `tests/rundown/test.go`) to replace them with the new test suites.
 

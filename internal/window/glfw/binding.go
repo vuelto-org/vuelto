@@ -82,6 +82,7 @@ var (
 	cSetFramebufferSizeCallback func(window uintptr, cbfun uintptr) uintptr
 	cSetInputMode               func(window uintptr, mode, value int32)
 	cGetKey                     func(window uintptr, key int32) int32
+	cGetMouseButton             func(window uintptr, button int32) int32
 	cGetCursorPos               func(window uintptr, xpos, ypos *float64)
 	cGetError                   func(description **uint8) int32
 )
@@ -151,6 +152,7 @@ func Init() error {
 	purego.RegisterLibFunc(&cSetFramebufferSizeCallback, libGLFW, "glfwSetFramebufferSizeCallback")
 	purego.RegisterLibFunc(&cSetInputMode, libGLFW, "glfwSetInputMode")
 	purego.RegisterLibFunc(&cGetKey, libGLFW, "glfwGetKey")
+	purego.RegisterLibFunc(&cGetMouseButton, libGLFW, "glfwGetMouseButton")
 	purego.RegisterLibFunc(&cGetCursorPos, libGLFW, "glfwGetCursorPos")
 	purego.RegisterLibFunc(&cGetError, libGLFW, "glfwGetError")
 
@@ -305,6 +307,13 @@ func (w *Window) SetInputMode(mode InputMode, value int) {
 func (w *Window) GetKey(key Key) Action {
 	if cGetKey != nil {
 		return Action(cGetKey(w.handle, int32(key)))
+	}
+	return Release
+}
+
+func (w *Window) GetMouseButton(button int) Action {
+	if cGetMouseButton != nil {
+		return Action(cGetMouseButton(w.handle, int32(button)))
 	}
 	return Release
 }

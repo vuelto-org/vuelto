@@ -1,34 +1,28 @@
-# UI Library (WIP)
+# UI Library
 
-The UI library is currently in development as part of Vuelto's Box2D hierarchy system. This document outlines the planned structure and current scope.
+The `ui` package (`vuelto.pp.ua/ui`) implements Vuelto's retained UI layer on top of the 2D renderer and window input system.
 
-## 📦 Current Structure
-
-The UI module is built upon the Box2D foundation and will follow this structure:
+## 📦 Implemented Structure
 
 ### Context
-- Manages the entire UI state including themes, layouts, and resolution settings
-- Provides common utilities used across all UI elements
+- Stores the active `Window`, `Renderer`, and registered `Elements`
+- Exposes `NewUIContext`, `NewElement`, and `Draw`
 
-### Layouts
-- Grid layouts for structured content arrangement
-- Flexbox-style flexible layouts
-- Absolute positioning system
+### Elements
+- **Label**: Renders text quads from `string` paths, `FontPath`, `FontEmbed`, or `FontHTTP` via the `File` field
+- **Button**: Interactive quad with optional centered `Label`, auto-sizing from `Coordinates.Size` or label bounds, default/derived hover and press colors, `OnClick` callback, and `Hovered()` / `Pressed()` / `Clicked()` state accessors
+- Both value and pointer forms (`Label`, `*Label`, `Button`, `*Button`) are accepted by `Context.NewElement`, with validation for `nil` pointers and invalid sizes
 
-### Elements (Buttons, Text, Inputs, etc.)
-- **Base Element**: Common properties like anchors, children, states
-  - Anchors: Position and size constraints within containers
-  - Children: Nested UI elements in hierarchy
-  - States: Pressed, hovered, focused, disabled states
-  
-- **Text Element**: Text rendering with support for fonts, colors, line wrapping
-- **Button Element**: Interactive buttons with click handling and state management
-- **Input Element**: Text input fields with character limits and event handling
+### Positioning & Caching
+- Uses normalized device coordinates (`-1` to `1`)
+- Supports corner anchors (`AnchorNone`, `AnchorLeftTop`, `AnchorRightTop`, `AnchorLeftBottom`, `AnchorRightBottom`)
+- Caches quad vertex arrays and last position/size on elements so static elements do not re-upload vertex buffers every frame
 
-### Resolution-Aware
-- Automatic scaling based on display resolution
-- DPI adjustments for crisp text rendering
+## 🚧 Planned Additions
 
-### NDC (Normalized Device Coordinates)
-- Support for NDC-based positioning (0 to 1 coordinate system)
-- Useful for responsive layouts that adapt to different screen sizes
+See the [roadmap](../../roadmap/index.md) for the full list of upcoming UI goals, including:
+- Nested element hierarchy, containers, and layout engines (Flexbox, Grid, padding/margins)
+- Additional widgets (text inputs, checkboxes, sliders, dropdowns, scroll containers, modals, images/icons)
+- Theming, styling (borders, rounded corners, text color, wrapping, alignment), and disabled/focused states
+- Input polish (keyboard focus/Tab navigation, z-order hit-test occlusion, cursor shapes, drag-and-drop, DPI scaling)
+- Dynamic element updates, removal, resource cleanup (`Destroy`), and font atlas batching

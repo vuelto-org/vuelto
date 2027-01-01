@@ -26,6 +26,7 @@ nav = [
       { "🎨 Drawing" = "docs/latest/draw.md" },
       { "🎨 Pixelmap" = "docs/latest/pixelmap.md" },
       { "🔢 Vector Math" = "docs/latest/vectors.md" },
+      { "🎛️ UI" = "docs/latest/ui.md" },
     ] },
     { "📱 Developer Docs" = [
       { "💻 Dev Home" = "docs/developers/index.md" },
@@ -52,7 +53,7 @@ nav = [
       { "📐 Shapes" = "demo/runner.html?demo=shapes" },
       { "🖼️ Images" = "demo/runner.html?demo=images" },
       { "🌐 Web" = "demo/runner.html?demo=web" },
-      { "🔤 Fonts" = "demo/runner.html?demo=fonts" },
+      { "🎛️ UI" = "demo/runner.html?demo=ui" },
       { "🖱️ Events" = "demo/runner.html?demo=events" },
       { "🎨 Pixelmap" = "demo/runner.html?demo=pixelmap" },
       { "➗ Vectors" = "demo/runner.html?demo=vectors" },

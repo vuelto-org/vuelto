@@ -35,6 +35,25 @@ type waylandIconResource struct {
 	memory []byte
 }
 
+const (
+	wlBtnLeft   uint32 = 0x110
+	wlBtnRight  uint32 = 0x111
+	wlBtnMiddle uint32 = 0x112
+)
+
+func mouseButtonBit(button uint32) uint8 {
+	switch button {
+	case wlBtnLeft:
+		return 1 << 0
+	case wlBtnRight:
+		return 1 << 1
+	case wlBtnMiddle:
+		return 1 << 2
+	default:
+		return 0
+	}
+}
+
 type Window struct {
 	Resizable bool
 
@@ -80,10 +99,11 @@ type Window struct {
 	pendingHeight   int
 	resizeCallback  func(*Window, int, int)
 
-	pressedKeys   map[uint32]uint32
-	pressedSyms   map[uint32]int
-	stickyKeys    bool
-	stickyPressed map[uint32]bool
+	pressedKeys    map[uint32]uint32
+	pressedSyms    map[uint32]int
+	pressedButtons uint8
+	stickyKeys     bool
+	stickyPressed  map[uint32]bool
 
 	pointerX           float32
 	pointerY           float32
@@ -375,6 +395,16 @@ func initListeners() {
 				w.pointerY = float32(sy) / 256.0
 			}),
 			purego.NewCallback(func(data uintptr, pointer wl.WlProxy, serial, time, button, state uint32) {
+				w := lookupWindow(data)
+				if w == nil {
+					return
+				}
+				bit := mouseButtonBit(button)
+				if state == 1 {
+					w.pressedButtons |= bit
+				} else {
+					w.pressedButtons &^= bit
+				}
 			}),
 			purego.NewCallback(func(data uintptr, pointer wl.WlProxy, time, axis uint32, value int32) {
 			}),
@@ -703,6 +733,13 @@ func (w *Window) KeyDown(keysym uintptr) bool {
 
 func (w *Window) CursorPosition() (int32, int32) {
 	return int32(w.pointerX), int32(w.pointerY)
+}
+
+func (w *Window) MouseButtonDown(button int) bool {
+	if button < 0 || button > 2 {
+		return false
+	}
+	return w.pressedButtons&(1<<button) != 0
 }
 
 func (w *Window) SetStickyKeys(enabled bool) {

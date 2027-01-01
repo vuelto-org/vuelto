@@ -349,6 +349,25 @@ func (w *Window) CursorPosition() (int32, int32) {
 	return x, y
 }
 
+func (w *Window) MouseButtonDown(button int) bool {
+	var bit uint32
+	switch button {
+	case 0:
+		bit = 1 << 8
+	case 1:
+		bit = 1 << 10
+	case 2:
+		bit = 1 << 9
+	default:
+		return false
+	}
+	if w.display == 0 || w.window == 0 {
+		return false
+	}
+	_, _, _, _, _, _, mask, ok := x11.XQueryPointer(w.display, w.window)
+	return ok && mask&bit != 0
+}
+
 func (w *Window) SetStickyKeys(enabled bool) {
 	w.stickyKeys = enabled
 	if !enabled {

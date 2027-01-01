@@ -59,30 +59,56 @@ type Element struct {
 }
 
 func (c *Context) NewElement(elementType any, coordinates Coordinates) error {
-	var element Element
-	element.Coordinates = coordinates
+	var stored any
+	var draw func()
 
-	switch userElement := elementType.(type) {
+	switch el := elementType.(type) {
 	case Label:
-		font := Font{
-			size:        userElement.Size,
-			coordinates: &coordinates.Coordinates,
-			anchor:      coordinates.Anchor,
-			text:        userElement.Text,
-			file:        userElement.Font,
-			context:     c,
-		}
-		if err := font.loadFont(); err != nil {
+		el.coordinates = &coordinates.Coordinates
+		el.anchor = coordinates.Anchor
+		el.context = c
+		if err := el.loadFont(); err != nil {
 			return err
 		}
-
-		element.Type = font
-		element.Coordinates = coordinates
-		element.Draw = font.draw
+		stored, draw = el, el.draw
+	case *Label:
+		if el == nil {
+			return fmt.Errorf("ui.Context.NewElement: nil *ui.Label")
+		}
+		el.coordinates = &coordinates.Coordinates
+		el.anchor = coordinates.Anchor
+		el.context = c
+		if err := el.loadFont(); err != nil {
+			return err
+		}
+		stored, draw = el, el.draw
+	case Button:
+		el.coordinates = &coordinates.Coordinates
+		el.anchor = coordinates.Anchor
+		el.context = c
+		if err := el.loadButton(coordinates.Size); err != nil {
+			return err
+		}
+		stored, draw = &el, el.draw
+	case *Button:
+		if el == nil {
+			return fmt.Errorf("ui.Context.NewElement: nil *ui.Button")
+		}
+		el.coordinates = &coordinates.Coordinates
+		el.anchor = coordinates.Anchor
+		el.context = c
+		if err := el.loadButton(coordinates.Size); err != nil {
+			return err
+		}
+		stored, draw = el, el.draw
 	default:
-		return fmt.Errorf("ui.Context.NewElement: unsupported UI element type %T (expected ui.Label)", elementType)
+		return fmt.Errorf("ui.Context.NewElement: unsupported UI element type %T (expected ui.Label or ui.Button)", elementType)
 	}
 
-	c.Elements = append(c.Elements, element)
+	c.Elements = append(c.Elements, Element{
+		Type:        stored,
+		Coordinates: coordinates,
+		Draw:        draw,
+	})
 	return nil
 }

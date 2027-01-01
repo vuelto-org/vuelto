@@ -51,7 +51,7 @@ func main() {
 	input := event.Init(window)
 	input.SetSetting(event.STICKY_KEYS, false)
 	input.SetSetting(event.DISABLE_CURSOR, false)
-	log.Println("backend initialized; Escape closes, arrows move the panel, C toggles cursor, K toggles sticky keys")
+	log.Println("backend initialized; Escape closes, arrows move the panel, mouse buttons log & tint, C toggles cursor, K toggles sticky keys")
 
 	vertexShader, err := gl.NewShader(gl.VertexShader{
 		WebShader:     ushaders.WebVShader,
@@ -165,6 +165,15 @@ func main() {
 	pressedLastFrame := make(map[string]bool, len(event.KeyMap))
 	pressedThisFrame := make(map[string]bool, len(event.KeyMap))
 	keyDownThisFrame := make(map[string]bool, len(event.KeyMap))
+	mouseButtons := []struct {
+		name   string
+		button event.MouseButton
+	}{
+		{"Left", event.MouseLeft},
+		{"Right", event.MouseRight},
+		{"Middle", event.MouseMiddle},
+	}
+	mouseLastFrame := make(map[event.MouseButton]bool, len(mouseButtons))
 	stickyKeys := false
 	cursorDisabled := false
 	wide := false
@@ -223,6 +232,14 @@ func main() {
 			mouseX, mouseY := input.MousePos()
 			log.Printf("backend mouse position: %.0f, %.0f", mouseX, mouseY)
 		}
+		for _, mb := range mouseButtons {
+			down := input.MouseButton(int(mb.button)) == event.PRESSED
+			if down && !mouseLastFrame[mb.button] {
+				mouseX, mouseY := input.MousePos()
+				log.Printf("backend mouse button pressed: %s at %.0f, %.0f", mb.name, mouseX, mouseY)
+			}
+			mouseLastFrame[mb.button] = down
+		}
 
 		moveSpeed := delta * 0.8
 		if keyDownThisFrame["Left"] {
@@ -237,7 +254,7 @@ func main() {
 		if keyDownThisFrame["Down"] {
 			panelY -= moveSpeed
 		}
-		if keyDownThisFrame["Space"] {
+		if keyDownThisFrame["Space"] || mouseLastFrame[event.MouseLeft] {
 			panelColor = [4]float32{0.9, 0.35, 0.22, 1}
 		} else {
 			panelColor = [4]float32{0.12, 0.62, 0.82, 1}

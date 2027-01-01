@@ -55,8 +55,9 @@ var (
 	PRESSED  = State{"keydown"}
 	RELEASED = State{"keyup"}
 
-	keyPressed = make(map[string]bool)
-	mouseCords = [2]float32{0, 0}
+	keyPressed   = make(map[string]bool)
+	mousePressed = make(map[int]bool)
+	mouseCords   = [2]float32{0, 0}
 )
 
 func Init(window *windowing.Window) *Event {
@@ -103,8 +104,29 @@ func Init(window *windowing.Window) *Event {
 		return nil
 	})
 
+	webapi.Document.AddEventListener("mousedown", func(this js.Value, p []js.Value) any {
+		mousePressed[mapJSButton(p[0].Get("button").Int())] = true
+		return nil
+	})
+
+	webapi.Document.AddEventListener("mouseup", func(this js.Value, p []js.Value) any {
+		mousePressed[mapJSButton(p[0].Get("button").Int())] = false
+		return nil
+	})
+
 	return &Event{
 		Window: window,
+	}
+}
+
+func mapJSButton(btn int) int {
+	switch btn {
+	case 1:
+		return 2
+	case 2:
+		return 1
+	default:
+		return btn
 	}
 }
 
@@ -121,4 +143,11 @@ func (e *Event) Key(key Key) State {
 
 func (e *Event) MousePos() (float32, float32) {
 	return mouseCords[0], mouseCords[1]
+}
+
+func (e *Event) MouseButton(button int) State {
+	if mousePressed[button] {
+		return PRESSED
+	}
+	return RELEASED
 }

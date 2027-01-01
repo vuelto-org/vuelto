@@ -10,10 +10,12 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-package ui
+package event
 
-type Label struct {
-	Text string
-	Size float32
-	Font any
-}
+type MouseButton int
+
+const (
+	MouseLeft   MouseButton = 0
+	MouseRight  MouseButton = 1
+	MouseMiddle MouseButton = 2
+)

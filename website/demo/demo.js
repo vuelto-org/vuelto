@@ -4,7 +4,7 @@ const demoTitles = {
   shapes: "Shapes",
   images: "Images",
   web: "Web",
-  fonts: "Fonts",
+  ui: "UI",
   events: "Events",
   pixelmap: "Pixelmap",
   vectors: "Vectors",
